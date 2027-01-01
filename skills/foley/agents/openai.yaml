@@ -1,0 +1,4 @@
+interface:
+  display_name: "Foley 효과음"
+  short_description: "내 Foley 라이브러리에서 효과음을 찾고 비교한 뒤 프로젝트에 적용"
+  default_prompt: "$foley 스킬로 이 장면에 맞는 효과음을 찾아 비교해 줘."

@@ -27,3 +27,11 @@
 !/web/player.html
 !/sfx.py
 !/AI_GUIDE.md
+!/install_skill.py
+!/skills/
+!/skills/foley/
+!/skills/foley/SKILL.md
+!/skills/foley/agents/
+!/skills/foley/agents/openai.yaml
+!/skills/foley/scripts/
+!/skills/foley/scripts/run.py
