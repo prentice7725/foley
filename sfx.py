@@ -33,57 +33,6 @@ def configure(folder):
     root, base, models = settings.root, settings.base, settings.models
 
 
-def share(handler, origin, folder, cache, rows, categories):
-    """Accept only explicit same-origin snapshots; no client-specified write paths."""
-    import tempfile
-    from datetime import datetime, timezone
-
-    if (
-        handler.path != "/agent-picks"
-        or handler.headers.get("Origin") != origin.rstrip("/")
-        or handler.headers.get("Host") != origin.split("/")[2]
-        or handler.headers.get_content_type() != "application/json"
-    ):
-        return handler.send_error(403)
-    try:
-        length = int(handler.headers.get("Content-Length", "0"))
-        if not 0 < length <= 8388608:
-            raise ValueError()
-        data = json.loads(handler.rfile.read(length))
-        if data["library"] != asset_id(folder, ["library", 0]):
-            raise ValueError()
-        valid = {c[0] for c in categories}
-        by_path = {r[0]: asset_id(folder, r) for r in rows}
-        picks = {}
-        for path, ucs, tags, fav in data["entries"]:
-            if path not in by_path:
-                continue
-            if (
-                ucs != ""
-                and ucs not in valid
-                or not isinstance(tags, list)
-                or len(tags) > 150
-                or any(not isinstance(t, str) or len(t) > 150 for t in tags)
-                or type(fav) is not bool
-            ):
-                raise ValueError()
-            picks[by_path[path]] = dict(ucs=ucs, tags=tags, favorite=fav)
-        when = datetime.now(timezone.utc).isoformat()
-        with tempfile.NamedTemporaryFile(dir=cache, delete=False) as temp:
-            temp.write(json.dumps(dict(picks=picks, at=when), ensure_ascii=False).encode())
-        os.replace(temp.name, cache / "agent-picks.json")
-        payload = json.dumps(dict(count=len(picks), at=when)).encode()
-    except (KeyError, TypeError, ValueError):
-        return handler.send_error(400)
-    except OSError:
-        return handler.send_error(500)
-    handler.send_response(200)
-    handler.send_header("Content-Type", "application/json")
-    handler.send_header("Content-Length", str(len(payload)))
-    handler.end_headers()
-    handler.wfile.write(payload)
-
-
 def agent_config(folder, rows, cache):
     return dict(
         python=sys.executable,
@@ -258,15 +207,24 @@ def run(args):
     configure(args.folder)
     rows = read("index.json")
     ids = [asset_id(root, row) for row in rows]
-    shared = read("agent-picks.json", {})
-    picks = shared.get("picks", {})
+    from categories import CODES
+    from preferences import open_library
+
+    records, updated = open_library(base, rows, CODES, ids).read()
+    picks = {}
+    for path, record in records.items():
+        code = record.get("review", {}).get("ucs")
+        if code or record.get("tags") or record.get("favorite"):
+            picks[path] = dict(
+                ucs=code, tags=record.get("tags", []), favorite=bool(record.get("favorite"))
+            )
     ai = (base / "clap.sqlite").exists() and (base / "ai.ready").exists()
     if args.action == "status":
         return {
             "library": str(root),
             "files": len(rows),
             "ai_index": ai,
-            "shared_at": shared.get("at"),
+            "shared_at": updated,
             "shared_entries": len(picks),
         }
     if args.action == "compare":
@@ -303,7 +261,7 @@ def run(args):
 
     def metadata(i):
         p, size, d, c, h = rows[i]
-        pick = picks.get(ids[i], {})
+        pick = picks.get(p, {})
         code, evidence = cats.get(p, ["", "미분류"])
         if pick.get("ucs"):
             code, evidence = pick["ucs"], "manual"
@@ -347,7 +305,7 @@ def run(args):
         from retrieval import Search
 
         effective = {
-            row[0]: [picks.get(ids[i], {}).get("ucs") or cats.get(row[0], [""])[0]]
+            row[0]: [picks.get(row[0], {}).get("ucs") or cats.get(row[0], [""])[0]]
             for i, row in enumerate(rows)
         }
         order = Search(rows, effective).query(args.query)["ids"]
@@ -380,7 +338,7 @@ def run(args):
         result.append(x)
         if len(result) >= args.limit:
             break
-    return {"results": result, "shared_at": shared.get("at")}
+    return {"results": result, "shared_at": updated}
 
 
 def main():

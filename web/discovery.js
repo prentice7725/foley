@@ -1,4 +1,3 @@
-const manualUcs=JSON.parse(localStorage.getItem(storeKey('foleyUcs'))||'{}')
 let classes=new Map(),groupsUcs=new Map(),semantic=null,resultRank=new Map(),serial=0
 function code(x){return manualUcs[x.p]||x.auto}
 function ucsTitle(k){const c=classes.get(k);return c?c.title:'미분류'}

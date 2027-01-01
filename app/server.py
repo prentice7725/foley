@@ -1,4 +1,6 @@
-from sfx import agent_config, share
+from sfx import agent_config
+from preferences import Conflict, open_library
+import sqlite3
 import json, os, sys, webbrowser, struct, subprocess, shutil, mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
@@ -22,6 +24,7 @@ def page(ai):
         ("CONTEXT", "context.js"),
         ("DISCOVERY", "discovery.js"),
         ("REVIEW", "review.js"),
+        ("PREFERENCES", "preferences.js"),
         ("ATLAS", "atlas.js"),
         ("MAPCSS", "atlas.css"),
         ("STUDIO", "studio.css"),
@@ -31,7 +34,7 @@ def page(ai):
 
 
 def serve(port, ai, show_map, open_browser):
-    global library, engine, rows, static, url, sf, np
+    global library, engine, rows, static, url, sf, np, preferences
     url = f"http://127.0.0.1:{port}/"
     data = (base / "index.json").read_bytes()
     rows = json.loads(data)
@@ -58,6 +61,8 @@ def serve(port, ai, show_map, open_browser):
         from review import conflicts
 
         hints = conflicts(engine.audio, np.load(models / "ucs.npy"), [label(r) for r in ROWS], cats)
+    agent = agent_config(root, rows, base)
+    preferences = open_library(base, rows, [r["CatID"] for r in ROWS], agent["ids"])
     static = {
         "/": page(ai),
         "/Pretendard.woff2": (assets / "Pretendard.woff2").read_bytes(),
@@ -71,7 +76,7 @@ def serve(port, ai, show_map, open_browser):
                 "items": cats,
                 "review": hints,
                 "learning": ai,
-                "agent": agent_config(root, rows, base),
+                "agent": agent,
                 "count": int(engine.valid.sum()) if ai else 0,
             }
         ).encode(),
@@ -91,7 +96,40 @@ def serve(port, ai, show_map, open_browser):
 
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
-        share(self, url, root, base, rows, [label(r) for r in ROWS])
+        if (
+            self.headers.get("Host") != url.split("/")[2]
+            or self.headers.get("Origin") != url.rstrip("/")
+            or self.headers.get_content_type() != "application/json"
+        ):
+            return self.send_error(403)
+        if self.path not in ("/preferences/load", "/preferences/edit"):
+            return self.send_error(404)
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 16 * 1024**2:
+                return self.send_error(413)
+            data = json.loads(self.rfile.read(size))
+            if data["library"] != library_id:
+                return self.send_error(409)
+            if self.path == "/preferences/load":
+                preferences.migrate(data.get("entries", {}))
+                result = preferences.read()[0]
+            else:
+                preferences.write(data["path"], data["before"], data["changes"])
+                result = {"saved": True}
+            body = json.dumps(result, ensure_ascii=False).encode()
+        except Conflict:
+            return self.send_error(409)
+        except (ValueError, TypeError, KeyError, RecursionError):
+            return self.send_error(400)
+        except sqlite3.Error:
+            return self.send_error(503)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_GET(self):
         if self.headers.get("Host") != url.split("/")[2]:

@@ -1,6 +1,6 @@
 const review=(()=>{
  const box=$('reviewBox'), audio=$('revAudio'), tabs=[...box.querySelectorAll('[data-tab]')]
- const kept=JSON.parse(localStorage.getItem(storeKey('reviewKept'))||'{}')
+ const kept=preferences.kept
  const cache=new Map(), learned=new Map(), hints=new Map()
  let tab='pending', selected=null, learning=false, busy=false, failed=false, changed=false
  let queues={}, visible=[], limit=80, comparing=false, custom=false
@@ -74,25 +74,11 @@ const review=(()=>{
    }
   }finally{busy=false;predict()}
  }
- function edit(x,id,keep=false){
-  const before=manualUcs[x.p], previous=kept[x.p]
-  if(id)manualUcs[x.p]=id
-  else delete manualUcs[x.p]
-  if(keep)kept[x.p]=x.auto
-  else delete kept[x.p]
-  try{
-   localStorage.setItem(storeKey('reviewKept'),JSON.stringify(kept))
-   localStorage.setItem(storeKey('foleyUcs'),JSON.stringify(manualUcs))
-  }catch{
-   if(before)manualUcs[x.p]=before
-   else delete manualUcs[x.p]
-   if(previous!==undefined)kept[x.p]=previous
-   else delete kept[x.p]
-   try{localStorage.setItem(storeKey('reviewKept'),JSON.stringify(kept))}catch{}
-   alert('브라우저 저장 공간을 확인해 주세요. 분류를 저장하지 못했습니다.')
-   return false
-  }
+ async function edit(x,id,keep=false){
+  const review=id?{ucs:id}:keep?{kept:x.auto}:null
+  if(!await preferences.save(x.p,{review}))return false
   if(box.open){changed=true;if(x===selected)choose(x)}
+  else {refreshUcs();sidebar();filter()}
   train()
   return true
  }
@@ -175,7 +161,7 @@ const review=(()=>{
  }
  $('revClose').onclick=()=>box.close()
  box.onclose=()=>{audio.pause();if(changed){refreshUcs();sidebar();filter();changed=false}}
- return {edit,init(data){
+ return {refresh:train,init(data){
   learning=!!data.learning
   for(const [i,id] of Object.entries(data.review||{}))hints.set(all[i],id)
   $('reviewOpen').disabled=false;train()

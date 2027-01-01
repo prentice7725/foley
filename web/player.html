@@ -166,10 +166,9 @@
  <textarea id=agentText aria-label="AI용 작업 안내" readonly rows=6></textarea>
  <button id=agentCopy>작업 안내 복사</button>
  <hr>
- <strong>내 선택 반영</strong>
+ <strong>내 라이브러리 기록</strong>
  <p id=agentSummary></p>
- <p>현재 브라우저의 교정 분류·태그·즐겨찾기로 로컬 AI 도구의 이전 기록을 교체합니다. 수정 후에는 다시 반영해 주세요. 외부로 전송하지 않습니다.</p>
- <button id=agentSync>로컬 도구에 반영</button>
+ <p>분류와 태그, 즐겨찾기를 로컬 DB에 저장합니다. 코딩 AI도 같은 DB에서 최신 기록을 읽습니다.</p>
  <span role=status id=agentStatus></span>
 </dialog>
 
@@ -209,22 +208,7 @@ const $=id=>document.getElementById(id), dict={
 '타격':'hit|impact|punch|slam|thud|smash|strike|clank|clang','무기':'weapon|gun|sword|blade|rifle|pistol|shotgun|knife|bow|bullet|reload','폭발':'explosion|blast|explode|boom','마법':'magic|spell|wizard|cast|mana|magical','괴물':'monster|creature|beast|zombie|dragon|growl|roar|demon','발소리':'footstep|steps|footsteps|walk|walking|running|feet|foot','UI':'ui|interface|button|click|menu|notification|beep|cursor|select|confirm','전환':'transition|whoosh|swish|swoosh|riser|sweep|woosh','환경':'amb|ambience|ambient|ambiance|atmosphere|wind|rain|forest|ocean|beach|thunder|river|birds|nature','기계':'machine|mechanical|motor|engine|gear|robot|machinery','차량':'vehicle|car|truck|train|helicopter|plane|motorcycle|cars','목소리':'voice|yell|scream|vocal|breath|laugh|cry|grunt|shout|human','동물':'animal|dog|cat|bird|horse|insect|frog|wolf|animals','금속':'metal|metallic|steel|iron|armor|armour|chain|aluminum|brass','유리':'glass|bottle|crystal','나무':'wood|wooden|tree|plank','물':'water|splash|liquid|drip|underwater|waves','불':'fire|flame|burning|fireball','반복':'loop|loops|looping','취소':'cancel|back|decline','확인':'confirm|accept|success','검':'sword|blade','돌':'rock|stone|concrete|gravel','문':'door|gate','피격':'hurt|pain|hit|damage','총':'gun|rifle|shotgun|pistol','바람':'wind|windy','비':'rain|rainfall','클릭':'click|button','점프':'jump','동전':'coin|coins','보상':'reward|pickup|collect|coin|bonus'}
 let catalog={}
 const cfg=/*CONFIG*/null
-const storeKey=k=>'foley.'+cfg.library+'.'+k
-// Import once, only for the library migrated from the single-folder edition.
-if(cfg.importLegacy && !localStorage.getItem(storeKey('legacyImported'))){
- const keys=['foleyUcs','foleyTags','reviewKept','foley']
- if(keys.some(k=>localStorage.getItem(k)!==null)){
-  for(const key of keys){
-   const raw=localStorage.getItem(key)
-   if(raw===null)continue
-   const favKey=key==='foley', dest=storeKey(favKey?'fav':key)
-   const old=JSON.parse(raw), current=JSON.parse(localStorage.getItem(dest)||(favKey?'[]':'{}'))
-   const merged=favKey?[...new Set([...old,...current])]:{...old,...current}
-   localStorage.setItem(dest,JSON.stringify(merged))
-  }
-  localStorage.setItem(storeKey('legacyImported'),'1')
- }
-}
+/*PREFERENCES*/
 $('folderName').textContent=cfg.name;$('folderName').title=cfg.root
 /*CONTEXT*/
 /*DISCOVERY*/
@@ -246,22 +230,12 @@ const agentBridge=(()=>{
   try{await navigator.clipboard.writeText($('agentText').value);$('agentStatus').textContent='작업 안내를 복사했어요.'}
   catch{$('agentText').select();$('agentStatus').textContent='선택한 내용을 복사하세요.'}
  }
- $('agentSync').onclick=async()=>{
-  const entries=all.filter(x=>manualUcs[x.p]||savedTags[x.p]||fav.has(x.p)).map(x=>[x.p,manualUcs[x.p]||'',savedTags[x.p]||[],fav.has(x.p)])
-  $('agentSync').disabled=true
-  try{
-   const response=await fetch('/agent-picks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({library:config.library,entries})})
-   if(!response.ok)throw Error()
-   $('agentStatus').textContent=(await response.json()).count+'개 반영 완료'
-  }catch{$('agentStatus').textContent='반영 실패 · 새로고침 후 다시 시도하세요.'}
-  finally{$('agentSync').disabled=false}
- }
  return {init(data){config=data;$('agentOpen').disabled=!config}}
 })()
 
 const rules=Object.entries(dict).map(([k,v])=>[k,new RegExp('\\b('+v+')\\b','i')])
 let pageStart=0,playing=null,meta,anchor=null,previous=null,rank=new Map(),request=0
-let all=[],view=[],cur=null,cat='전체',limit=100,fav=new Set(JSON.parse(localStorage.getItem(storeKey('fav'))||'[]')),a=new Audio()
+let all=[],view=[],cur=null,cat='전체',limit=100,a=new Audio()
 a.volume=.45
 const glyph=name=>'<svg class="ico" aria-hidden="true"><use href="#i-'+name+'"/></svg>'
 function hints(on){
@@ -289,7 +263,7 @@ function make([p,s,d,c,h],id){
  let suggested=refTags.length?refTags:ai
  return {id,p,d,c,h,pack,file,ext,tags,ai,desc,ok,suggested,refKind,key:[pack,...parts.slice(1).filter(x=>!/^(mono|stereo|wav|ogg|mp3|m4a|aif)( files| [(][hs]d[)])?$/i.test(x)),name].join('/').toLowerCase(),text:(refTags.join(' ')+' '+ai.join(' ')+' '+raw.flat().join(' ')+' '+p+' '+words+' '+tags.join(' ')).toLowerCase()}
 }
-const savedTags=JSON.parse(localStorage.getItem(storeKey('foleyTags'))||'{}')
+
 function category(x){
  switch($('mode').selectedIndex){
  case 1:return x.tags
@@ -301,7 +275,9 @@ function describe(x){
  $('aiDetail').textContent=[x.pack,(savedTags[x.p]||x.hybrid).slice(0,3).join(' · '),x.ext+(x.c?' · '+x.c+'ch':'')].join('  /  ')
  $('edit').disabled=false
 }
+let resetEditor=false
 $('edit').onclick=()=>{
+ resetEditor=false
  if(!cur)return
  $('ucsEdit').value=manualUcs[cur.p]||'';$('ucsEdit').options[0].textContent='자동 · '+ucsTitle(cur.auto)+' ('+cur.evidence+')';$('editing').textContent=cur.file;$('explain').textContent='UCS · '+ucsTitle(code(cur))+'\n'+cur.reason
  $('labels').value=(savedTags[cur.p]||cur.hybrid).join(', ')
@@ -309,17 +285,20 @@ $('edit').onclick=()=>{
  $('editor').showModal();$('labels').select()
 }
 $('reuse').onclick=()=>$('labels').value=savedTags[anchor.p].join(', ')
-$('save').onclick=()=>{
- if(!review.edit(cur,$('ucsEdit').value))return
+$('save').onclick=async()=>{
+ const x=cur
+ const values=[...new Set($('labels').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean))]
+ const tags=values.length&&values.join('|')!==x.hybrid.join('|')?values:null
+ const id=$('ucsEdit').value
+ const fields={tags}
+ if(id!==(manualUcs[x.p]||'')||resetEditor)fields.review=id?{ucs:id}:null
+ if(!await preferences.save(x.p,fields))return
+ review.refresh()
  refreshUcs()
- let values=[...new Set($('labels').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean))]
- if(values.length&&values.join('|')!==cur.hybrid.join('|'))savedTags[cur.p]=values
- else delete savedTags[cur.p]
- localStorage.setItem(storeKey('foleyTags'),JSON.stringify(savedTags))
  let pos=$('list').scrollTop,oldLimit=limit,oldPage=pageStart
  $('editor').close();describe(cur);sidebar();filter();pageStart=Math.min(oldPage,Math.max(0,view.length-100));limit=oldLimit;draw();$('list').scrollTop=pos
 }
-$('remove').onclick=()=>{$('ucsEdit').value='';$('labels').value='';$('save').click()}
+$('remove').onclick=()=>{resetEditor=true;$('ucsEdit').value='';$('labels').value='';$('save').click()}
 function sidebar(){
  let counts=new Map();for(let x of all)for(let k of category(x))counts.set(k,(counts.get(k)||0)+1)
  let options=[...counts.keys()].sort((a,b)=>a.localeCompare(b,'ko'))
@@ -372,7 +351,9 @@ function draw(){
  r.onclick=()=>listen(i);l.append(r)})
  if(limit<view.length){let b=document.createElement('button');b.id='more';b.textContent='100개 더 보기';b.onclick=()=>{limit+=100;draw()};l.append(b)}
 }
-function toggle(x){fav.has(x.p)?fav.delete(x.p):fav.add(x.p);localStorage.setItem(storeKey('fav'),JSON.stringify([...fav]));sidebar();let pos=$('list').scrollTop,oldPage=pageStart;filter();pageStart=Math.min(oldPage,Math.max(0,view.length-100));limit=pageStart+Math.ceil(pos/50)+100;draw();$('list').scrollTop=pos}
+async function toggle(x){
+ if(!await preferences.save(x.p,{favorite:fav.has(x.p)?null:true}))return
+ sidebar();let pos=$('list').scrollTop,oldPage=pageStart;filter();pageStart=Math.min(oldPage,Math.max(0,view.length-100));limit=pageStart+Math.ceil(pos/50)+100;draw();$('list').scrollTop=pos}
 function listen(i){
  if(!view[i])return
  cur=view[i];if(atlas.visible())atlas.select(cur);else{if(i<pageStart||i>=limit){pageStart=Math.max(0,i-40);limit=i+100;draw()}
@@ -468,12 +449,12 @@ document.onkeydown=e=>{
  else if(e.key==='/')$('q').focus()
  else return
  e.preventDefault()}
-Promise.all(['/index.json','/ai.json','/catalog.json','/ucs.json'].map(u=>fetch(u).then(r=>r.json()))).then(([rows,ai,map,ucs])=>{catalog=map;meta=ai;all=rows.map(make);enrich(all);setupUcs(ucs);review.init(ucs);agentBridge.init(ucs.agent);
+Promise.all(['/index.json','/ai.json','/catalog.json','/ucs.json'].map(u=>fetch(u).then(r=>r.json()))).then(async ([rows,ai,map,ucs])=>{await preferences.load();catalog=map;meta=ai;all=rows.map(make);enrich(all);setupUcs(ucs);review.init(ucs);agentBridge.init(ucs.agent);
 if(cfg.ai){atlas.init()}else{
  for(const id of ['meaning','queryMode','mapView','find'])$(id).hidden=true
  $('mode').options[3].disabled=true;$('uStats').textContent='기본 모드'
  $('q').placeholder='파일명 또는 태그 검색'
  $('hint').innerHTML='<span>↑ ↓ 이동하며 듣기</span><span>Space 재생·정지</span><span>F 즐겨찾기</span><span>/ 검색</span>'
 }
-$('coverage').textContent='AI 분석  '+all.filter(x=>x.ok).length.toLocaleString()+' / '+all.length.toLocaleString();for(let p of new Set(all.map(x=>x.pack)))$('pack').add(new Option(p,p));sidebar();filter()}).catch(e=>{$('count').textContent='목록 로드 실패 · 기존 서버 창을 닫고 Start.cmd를 다시 실행하세요';console.error(e)})
+$('coverage').textContent='AI 분석  '+all.filter(x=>x.ok).length.toLocaleString()+' / '+all.length.toLocaleString();for(let p of new Set(all.map(x=>x.pack)))$('pack').add(new Option(p,p));sidebar();filter()}).catch(e=>{$('count').textContent='목록이나 로컬 DB를 열지 못했습니다. 서버를 확인하고 새로고침하세요.';console.error(e)})
 </script></html>
