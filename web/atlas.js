@@ -20,7 +20,7 @@ const atlas=(()=>{
  const visible=()=>!root.hidden,clamp=(v,l,h)=>Math.max(l,Math.min(v,h))
  let positions=null,points=[],locations=new Map(),shown=[],w=1,h=1,z=1,cx=.5,cy=.5,drag=null,hot=null,timer=0,frame=0,revision='',err=false
  function init(){
-  fetch('/map.json').then(r=>r.json()).then(data=>{
+  indexFetch('/map.json').then(r=>r.json()).then(data=>{
    if(!data.length)throw Error('empty')
    positions=data;update();if(location.hash==='#map')switchTo(true)
   }).catch(()=>{err=true;paint()})
@@ -89,7 +89,7 @@ const atlas=(()=>{
    cell.sumX+=p.px;cell.sumY+=p.py;cell.n++
   }
   note.hidden=!!shown.length
-  if(!shown.length)note.textContent=err?'지도 파일을 불러오지 못했어요. Rescan.cmd를 실행해 주세요.':!positions?'소리 지도를 불러오는 중…':points.length?'현재 화면에 소리가 없어요. 전체 보기를 눌러 주세요.':!view.length?'검색 조건에 맞는 소리가 없어요.':'이 소리의 지도 좌표가 없어요.'
+  if(!shown.length)note.textContent=err?'지도 파일을 불러오지 못했어요. 서버를 종료한 뒤 PowerShell에서 .\\SoundMap.cmd --rescan을 실행하세요.':!positions?'소리 지도를 불러오는 중…':points.length?'현재 화면에 소리가 없어요. 전체 보기를 눌러 주세요.':!view.length?'검색 조건에 맞는 소리가 없어요.':'이 소리의 지도 좌표가 없어요.'
   const radius=clamp(1.5+Math.log2(z)*.69+(shown.length<500?1.65:0),1.6,7)
   ctx.globalAlpha=shown.length>4000?.78:.94
   buckets.forEach((arr,k)=>{

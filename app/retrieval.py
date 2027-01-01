@@ -173,7 +173,7 @@ class Search:
                         "birds chirping",
                         "engine",
                         "glass",
-                        "coin",
+                        "coins",
                         "footsteps walking",
                         "thunder",
                         "laser",

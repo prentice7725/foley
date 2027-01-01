@@ -5,6 +5,8 @@ import json
 import os
 import stat
 import wave
+import sys
+from pathlib import Path
 
 from settings import root, base, native, home
 
@@ -34,7 +36,10 @@ def inventory(directory, prefix=""):
 
 
 def fingerprint(entries):
-    return hashlib.sha256(json.dumps(entries, separators=(",", ":")).encode())
+    digest = hashlib.sha256(json.dumps(entries, separators=(",", ":")).encode())
+    for script in (Path(__file__), Path(__file__).with_name("catalog.py")):
+        digest.update(hashlib.sha256(script.read_bytes()).digest())
+    return digest
 
 
 def scan(force=False):
@@ -52,6 +57,7 @@ def scan(force=False):
         digest.update(index.read_bytes())
         return digest
     items = []
+    retry = False
     for relative, size, _, ext in entries:
         if ext not in FORMATS:
             continue
@@ -62,6 +68,13 @@ def scan(force=False):
                 with wave.open(path) as f:
                     channels, rate = f.getnchannels(), f.getframerate()
                     length = round(f.getnframes() / rate, 4)
+            except OSError as exc:
+                retry = True
+                length = channels = rate = 0
+                print(
+                    f"Cannot read WAV header, retrying next scan: {relative} ({exc})",
+                    file=sys.stderr,
+                )
             except (wave.Error, EOFError, ValueError, ZeroDivisionError):
                 pass
         items.append([relative, size, length, channels, rate])
@@ -75,7 +88,8 @@ def scan(force=False):
     tmp.write_text(json.dumps(items, separators=(",", ":")), encoding="utf8")
     tmp.replace(index)
     build()
-    stamp.write_bytes(digest.digest())
+    if not retry:
+        stamp.write_bytes(digest.digest())
     print(f"{len(items):,} audio files", flush=True)
     digest.update(index.read_bytes())
     return digest

@@ -1,5 +1,5 @@
 from settings import base, assets, models, source, root
-from ucs_vectors import taxonomy
+from ucs_vectors import vector_path
 from semantic import *
 from collections import Counter, defaultdict
 from categories import *
@@ -21,7 +21,7 @@ def vecs(rows):
 
 def assign(rows, audio):
     catalog = json.loads((base / "catalog.json").read_bytes())
-    anchors = np.load(models / "ucs.npy")
+    anchors = np.load(vector_path())
     scores = audio @ anchors.T
     # A production archive label cannot be inferred by listening.
     scores[:, [i for i, r in enumerate(ROWS) if r["Category"] == "ARCHIVED"]] = -1

@@ -1,4 +1,7 @@
-from sfx import agent_config, share
+from sfx import agent_config
+from preferences import Conflict, open_library
+import hashlib
+import sqlite3
 import json, os, sys, webbrowser, struct, subprocess, shutil, mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
@@ -6,10 +9,15 @@ from settings import web, assets, base, source, root, library_id
 from categories import ROWS, label, by_name
 
 
+def index_version(data):
+    return hashlib.sha256(library_id.encode() + data).hexdigest()
+
+
 def page(ai):
     config = json.dumps(
         dict(
             library=library_id,
+            version=version,
             root=os.path.join(str(root), ""),
             name=root.name or str(root),
             sep=os.sep,
@@ -22,6 +30,7 @@ def page(ai):
         ("CONTEXT", "context.js"),
         ("DISCOVERY", "discovery.js"),
         ("REVIEW", "review.js"),
+        ("PREFERENCES", "preferences.js"),
         ("ATLAS", "atlas.js"),
         ("MAPCSS", "atlas.css"),
         ("STUDIO", "studio.css"),
@@ -31,9 +40,10 @@ def page(ai):
 
 
 def serve(port, ai, show_map, open_browser):
-    global library, engine, rows, static, url, sf, np
+    global version, library, engine, rows, static, url, sf, np, preferences
     url = f"http://127.0.0.1:{port}/"
     data = (base / "index.json").read_bytes()
+    version = index_version(data)
     rows = json.loads(data)
     catalog = (base / "catalog.json").read_bytes()
     library = engine = sf = None
@@ -54,10 +64,12 @@ def serve(port, ai, show_map, open_browser):
         cats = [by_name(p, meta) for p, *_ in rows]
     hints = {}
     if ai:
-        from settings import models
+        from ucs_vectors import vector_path
         from review import conflicts
 
-        hints = conflicts(engine.audio, np.load(models / "ucs.npy"), [label(r) for r in ROWS], cats)
+        hints = conflicts(engine.audio, np.load(vector_path()), [label(r) for r in ROWS], cats)
+    agent = agent_config(root, rows, base)
+    preferences = open_library(base, rows, [r["CatID"] for r in ROWS], agent["ids"])
     static = {
         "/": page(ai),
         "/Pretendard.woff2": (assets / "Pretendard.woff2").read_bytes(),
@@ -71,7 +83,7 @@ def serve(port, ai, show_map, open_browser):
                 "items": cats,
                 "review": hints,
                 "learning": ai,
-                "agent": agent_config(root, rows, base),
+                "agent": agent,
                 "count": int(engine.valid.sum()) if ai else 0,
             }
         ).encode(),
@@ -91,7 +103,40 @@ def serve(port, ai, show_map, open_browser):
 
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
-        share(self, url, root, base, rows, [label(r) for r in ROWS])
+        if (
+            self.headers.get("Host") != url.split("/")[2]
+            or self.headers.get("Origin") != url.rstrip("/")
+            or self.headers.get_content_type() != "application/json"
+        ):
+            return self.send_error(403)
+        if self.path not in ("/preferences/load", "/preferences/edit"):
+            return self.send_error(404)
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 16 * 1024**2:
+                return self.send_error(413)
+            data = json.loads(self.rfile.read(size))
+            if data["library"] != library_id:
+                return self.send_error(409)
+            if self.path == "/preferences/load":
+                preferences.migrate(data.get("entries", {}))
+                result = preferences.read()[0]
+            else:
+                preferences.write(data["path"], data["before"], data["changes"])
+                result = {"saved": True}
+            body = json.dumps(result, ensure_ascii=False).encode()
+        except Conflict:
+            return self.send_error(409)
+        except (ValueError, TypeError, KeyError, RecursionError):
+            return self.send_error(400)
+        except sqlite3.Error:
+            return self.send_error(503)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_GET(self):
         if self.headers.get("Host") != url.split("/")[2]:
@@ -101,6 +146,9 @@ class Handler(BaseHTTPRequestHandler):
         req = urlsplit(self.path)
         p = req.path
         params = parse_qs(req.query)
+        indexed = p.startswith(("/play/", "/similar/")) or p == "/meaning" or p.endswith(".json")
+        if indexed and params.get("v") != [version]:
+            return self.send_error(409, "Library index changed. Reload Foley.")
         if p.startswith("/play/"):
             if (
                 not p[6:].isascii()
@@ -133,6 +181,7 @@ class Handler(BaseHTTPRequestHandler):
             and p[9:].isascii()
             and p[9:].isdigit()
             and len(p) < 17
+            and int(p[9:]) < len(rows)
         ):
             focus = params.get("focus", ["all"])[0]
             if focus == "learn":
@@ -158,22 +207,36 @@ class Handler(BaseHTTPRequestHandler):
 
     def play(self, path):
         if sf is None and (
-            path.lower().endswith((".wav", ".mp3", ".ogg", ".opus", ".flac", ".m4a"))
-            or not shutil.which("ffmpeg")
+            not shutil.which("ffmpeg")
+            or path.lower().endswith((".wav", ".mp3", ".ogg", ".opus", ".flac", ".m4a"))
         ):
-            with open(path, "rb") as f:
-                self.send_response(200)
-                self.send_header(
-                    "Content-Type", mimetypes.guess_type(path)[0] or "application/octet-stream"
-                )
-                self.send_header("Content-Length", str(os.fstat(f.fileno()).st_size))
-                self.send_header("X-Content-Type-Options", "nosniff")
-                self.end_headers()
-                try:
-                    shutil.copyfileobj(f, self.wfile, 65536)
-                except ConnectionError:
-                    pass
-            return
+            return self.original(path)
+        return self.decode(path)
+
+    def original(self, path):
+        try:
+            stream = open(path, "rb")
+        except OSError:
+            return self.send_error(404)
+        with stream as f:
+            self.send_response(200)
+            self.send_header(
+                "Content-Type",
+                (
+                    "audio/mp4"
+                    if path.lower().endswith(".m4a")
+                    else mimetypes.guess_type(path)[0] or "application/octet-stream"
+                ),
+            )
+            self.send_header("Content-Length", str(os.fstat(f.fileno()).st_size))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            try:
+                shutil.copyfileobj(f, self.wfile, 65536)
+            except ConnectionError:
+                pass
+
+    def decode(self, path):
         # Stream PCM without the process startup cost on rapid audition.
         try:
             f = sf.SoundFile(path) if sf else None
@@ -218,7 +281,7 @@ class Handler(BaseHTTPRequestHandler):
                         pass
                     return
         if not shutil.which("ffmpeg"):
-            return self.send_error(415)
+            return self.original(path)
         with subprocess.Popen(
             [
                 "ffmpeg",

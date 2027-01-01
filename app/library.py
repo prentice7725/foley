@@ -1,4 +1,5 @@
 from settings import base, assets, models, source, root
+from preferences import legacy_mapping
 from analyze import connect, np, base
 import csv, json, hashlib
 
@@ -121,7 +122,7 @@ class Library:
         vec = []
         ds = []
         references = base / "references.json"
-        refs = json.loads(references.read_bytes()) if references.is_file() else {}
+        refs = legacy_mapping(references)
         seeds = {}
         loc = {(p, s): i for i, (p, s, *_) in enumerate(rows)}
         db = connect()
@@ -139,8 +140,11 @@ class Library:
             self.meta[i] = [tags, details, round(d, 4), True]
             if refs:
                 key = hashlib.sha256(blob).hexdigest()
-                if key in refs:
-                    seeds[len(ids)] = refs[key]
+                reference = refs.get(key)
+                if isinstance(reference, list) and reference and all(
+                    isinstance(tag, str) for tag in reference
+                ):
+                    seeds[len(ids)] = reference
             ids.append(i)
             vec.append(v)
             ds.append(d)
