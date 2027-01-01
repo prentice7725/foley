@@ -63,7 +63,7 @@ def main():
     if not root.is_dir():
         parser.error("Folder unavailable. Run with --choose or specify a directory.")
     os.environ.update(FOLEY_ROOT=str(root), FOLEY_HOME=str(home), PYTHONUTF8="1")
-    from settings import base, models, assets
+    from settings import base, assets
 
     ai = (
         args.ai
@@ -83,6 +83,7 @@ def main():
         except ImportError as e:
             raise SystemExit(f"{e}\nRun Setup-AI.cmd or install requirements.txt first.")
         from download import install
+        from ucs_vectors import vector_path
 
         install()
         ready = base / "ai.ready"
@@ -100,11 +101,11 @@ def main():
             and ready.read_bytes() == digest.digest()
             and all((base / name).is_file() for name in required)
         )
+        if not vector_path().is_file():
+            run("ucs_vectors.py")
         if cached and not args.rescan:
             print("Using cached AI index.")
         else:
-            if not (models / "ucs.npy").is_file():
-                run("ucs_vectors.py")
             for task in ["analyze.py", "clap_index.py", "ucs.py", "soundmap.py"]:
                 print("Indexing:", task, flush=True)
                 run(task)

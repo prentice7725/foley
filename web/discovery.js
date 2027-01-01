@@ -73,7 +73,7 @@ async function sentenceSearch(){
  $('semanticInfo').hidden=false;$('semanticInfo').textContent='CLAP으로 비슷한 소리를 찾고 있어요…'
  $('meaning').disabled=true
  try{
-  const response=await fetch('/meaning?q='+encodeURIComponent(q))
+  const response=await indexFetch('/meaning?q='+encodeURIComponent(q))
   if(!response.ok)throw new Error('문장 검색을 실행하지 못했어요. 서버 창을 확인해 주세요.')
   const data=await response.json()
   if(seq!==serial)return

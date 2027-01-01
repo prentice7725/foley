@@ -47,6 +47,17 @@ class PreferenceTests(unittest.TestCase):
             )
         self.assertEqual(self.store.read()[0][path], {"favorite": True, "tags": ["one"]})
 
+    def test_damaged_snapshot_does_not_block_db(self):
+        old = self.base / "agent-picks.json"
+        old.write_bytes(b"{")
+        store = open_library(self.base, [[self.path, 1]], self.codes, ["id"])
+        self.assertEqual(store.read()[0], {})
+        self.assertEqual(old.read_bytes(), b"{")
+        picks = {"id": {"tags": "broken", "ucs": [], "favorite": True}}
+        old.write_text(json.dumps({"picks": picks}))
+        store = open_library(self.base, [[self.path, 1]], self.codes, ["id"])
+        self.assertEqual(store.read()[0], {self.path: {"favorite": True}})
+
     def test_scoped_validation(self):
         path = self.path
         for field, value in (

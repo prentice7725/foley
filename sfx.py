@@ -1,5 +1,6 @@
 """Local SFX tools. Output is one JSON object per invocation."""
 
+import shutil
 import argparse, contextlib, csv, hashlib, json, os, sqlite3, sys, wave
 from pathlib import Path
 
@@ -83,7 +84,7 @@ def output_path(dest, ext):
 
 def copy_asset(row, dest):
     src = source(row)
-    dst = output_path(dest, src.suffix.lower())
+    dst = output_path(dest, src.suffix.lower() or src.name.lower())
     digest = hashlib.sha256()
     with src.open("rb") as inp, dst.open("xb") as out:
         for chunk in iter(lambda: inp.read(1024**2), b""):
@@ -103,17 +104,25 @@ def clip(row, args):
             rate, channels = f.samplerate, f.channels
             if channels > 8 or rate > 384000:
                 raise ValueError("Unsupported preview format")
+            if int(args.start * rate) >= len(f):
+                raise ValueError("Preview start is outside the audio duration.")
             f.seek(int(args.start * rate))
             raw = bytes(f.buffer_read(int(args.seconds * rate), dtype="int16"))
         width = 2
     except ImportError:
         with wave.open(str(src)) as f:
             rate, channels, width = f.getframerate(), f.getnchannels(), f.getsampwidth()
+            if int(args.start * rate) >= f.getnframes():
+                raise ValueError("Preview start is outside the audio duration.")
             f.setpos(int(args.start * rate))
             raw = f.readframes(int(args.seconds * rate))
     except RuntimeError:
         import subprocess
 
+        if not shutil.which("ffmpeg"):
+            raise ValueError(
+                "Cannot decode this format. Install FFmpeg or select another file."
+            ) from None
         rate, channels, width = 44100, 2, 2
         raw = subprocess.check_output(
             [

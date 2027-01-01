@@ -66,7 +66,7 @@ const review=(()=>{
     for(const seed of seeds){
      attempted.add(seed)
      try{
-      const r=await fetch('/similar/'+seed.id+'?focus=learn')
+      const r=await indexFetch('/similar/'+seed.id+'?focus=learn')
       if(!r.ok)throw Error()
       cache.set(seed,await r.json())
      }catch{failed=true}
@@ -113,13 +113,13 @@ const review=(()=>{
   if(!select.length)select.add(new Option('검색 결과 없음',''))
   $('revApply').disabled=!select.value
  }
- function src(x){return '/play/'+x.id+(typeof cfg==='undefined'?'':'?library='+cfg.library)}
+ function src(x){return indexedUrl('/play/'+x.id)}
  function play(compare){
   const x=compare?learned.get(selected)?.seed:selected
   if(!x)return
   comparing=compare;audio.src=src(x)
   $('revCompare').textContent=compare?'선택한 소리 듣기':'기준음 듣기'
-  audio.play().catch(e=>{if(e.name!=='AbortError')$('revStatus').textContent='재생할 수 없는 파일입니다.'})
+  audio.play().catch(e=>{if(e.name!=='AbortError')$('revStatus').textContent='재생 실패 · 새로고침 후 다시 시도하세요.'})
  }
  function choose(x){
   audio.pause();audio.removeAttribute('src');audio.load()

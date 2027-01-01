@@ -4,6 +4,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 import json
 import sqlite3
+import sys
 
 
 class Conflict(Exception):
@@ -104,18 +105,39 @@ class Preferences:
         return result, latest
 
 
+def legacy_mapping(path):
+    """Optional legacy files must not block opening an existing library."""
+    try:
+        value = json.loads(path.read_bytes())
+        if isinstance(value, dict):
+            return value
+    except FileNotFoundError:
+        return {}
+    except (ValueError, OSError, RecursionError):
+        pass
+    print(f"Ignoring unreadable {path.name}", file=sys.stderr)
+    return {}
+
+
 def open_library(directory, rows, codes, ids):
     store = Preferences(directory, (r[0] for r in rows), codes)
     old = directory / "agent-picks.json"
-    if old.is_file():
-        picks = json.loads(old.read_bytes()).get("picks", {})
+    picks = legacy_mapping(old).get("picks")
+    if isinstance(picks, dict) and picks:
         entries = {}
         for row, ident in zip(rows, ids):
             item = picks.get(ident)
-            if not item:
+            if not isinstance(item, dict):
                 continue
-            fields = {field: item[field] for field in ("tags", "favorite") if item.get(field)}
-            if item.get("ucs") in store.codes:
+            fields = {}
+            for field in ("tags", "favorite"):
+                if item.get(field):
+                    try:
+                        store.validate(field, item[field])
+                    except ValueError:
+                        continue
+                    fields[field] = item[field]
+            if isinstance(item.get("ucs"), str) and item["ucs"] in store.codes:
                 fields["review"] = {"ucs": item["ucs"]}
             entries[row[0]] = fields
         store.migrate(entries, "snapshot")

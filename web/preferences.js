@@ -5,17 +5,29 @@ const preferences=(()=>{
  const manualUcs=Object.create(null)
  const fav=new Set()
  const pending=new Set()
- function previous(){
+ function previous(categories){
   const entries=Object.create(null)
-  const read=key=>JSON.parse(localStorage.getItem(key)||'null')
+  const codes=new Set(categories.map(row=>row[0]))
+  function read(key,raw=false){
+   try{
+    const value=localStorage.getItem(key)
+    return raw?value:JSON.parse(value||'null')
+   }catch{
+    console.warn('이전 브라우저 기록을 읽지 못했습니다.',key)
+    return null
+   }
+  }
   const scoped=k=>'foley.'+cfg.library+'.'+k
-  const legacy=cfg.importLegacy&&!localStorage.getItem(scoped('legacyImported'))
+  const legacy=cfg.importLegacy&&!read(scoped('legacyImported'),true)
   function collect(ucs,tags,kept,favorites){
    const item=p=>entries[p]??={}
-   for(const [p,value] of Object.entries(kept||{}))item(p).review={kept:value}
-   for(const [p,value] of Object.entries(ucs||{}))item(p).review={ucs:value}
-   for(const [p,value] of Object.entries(tags||{}))item(p).tags=value
-   for(const p of favorites||[])item(p).favorite=true
+   for(const [p,value] of Object.entries(kept||{}))if(value===''||codes.has(value))item(p).review={kept:value}
+   for(const [p,value] of Object.entries(ucs||{}))if(codes.has(value))item(p).review={ucs:value}
+   for(const [p,value] of Object.entries(tags||{})){
+    if(Array.isArray(value)&&value.length&&value.length<=150&&
+       value.every(t=>typeof t==='string'&&t.length&&t.length<=150))item(p).tags=value
+   }
+   if(Array.isArray(favorites))for(const p of favorites)if(typeof p==='string')item(p).favorite=true
   }
   if(legacy)collect(read('foleyUcs'),read('foleyTags'),read('reviewKept'),read('foley'))
   collect(...['foleyUcs','foleyTags','reviewKept','fav'].map(k=>read(scoped(k))))
@@ -41,11 +53,8 @@ const preferences=(()=>{
    if(fields.review?.kept!==undefined)kept[path]=fields.review.kept
   }
  }
- async function load(){
-  let entries={}
-  try{entries=previous()}catch{
-   alert('예전 브라우저 기록을 읽지 못했습니다. 기존 기록은 지우지 않고 로컬 DB만 엽니다.')
-  }
+ async function load(categories){
+  const entries=previous(categories)
   const data=await request('load',{entries})
   for(const [path,fields] of Object.entries(data))apply(path,fields)
  }
