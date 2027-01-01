@@ -1,0 +1,240 @@
+import json, os, sys, webbrowser, struct, subprocess, shutil, mimetypes
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit, parse_qs
+from settings import web, assets, base, source, root, library_id
+from categories import ROWS, label, by_name
+
+
+def page(ai):
+    config = json.dumps(
+        dict(
+            library=library_id,
+            root=os.path.join(str(root), ""),
+            name=root.name or str(root),
+            sep=os.sep,
+            ai=ai,
+        )
+    ).replace("<", r"\u003c")
+    content = (web / "player.html").read_bytes().replace(b"/*CONFIG*/null", config.encode())
+    for key, name in [
+        ("CONTEXT", "context.js"),
+        ("DISCOVERY", "discovery.js"),
+        ("ATLAS", "atlas.js"),
+        ("MAPCSS", "atlas.css"),
+        ("STUDIO", "studio.css"),
+    ]:
+        content = content.replace(("/*" + key + "*/").encode(), (web / name).read_bytes())
+    return content
+
+
+def serve(port, ai, show_map, open_browser):
+    global library, engine, rows, static, url, sf, np
+    url = f"http://127.0.0.1:{port}/"
+    data = (base / "index.json").read_bytes()
+    rows = json.loads(data)
+    catalog = (base / "catalog.json").read_bytes()
+    library = engine = sf = None
+    coords = {}
+    if ai:
+        import numpy as np, soundfile as sf
+        from library import Library
+        from retrieval import Search
+
+        library = Library(rows)
+        ucs = json.loads((base / "ucs.json").read_bytes())
+        engine = Search(rows, ucs["paths"])
+        cats = [ucs["paths"].get(p, ["", "미분류"]) for p, *_ in rows]
+        layout = json.loads((base / "map.json").read_bytes())
+        coords = dict(zip(layout["files"], layout["xy"]))
+    else:
+        meta = json.loads(catalog)
+        cats = [by_name(p, meta) for p, *_ in rows]
+    static = {
+        "/": page(ai),
+        "/Pretendard.woff2": (assets / "Pretendard.woff2").read_bytes(),
+        "/index.json": data,
+        "/catalog.json": catalog,
+        "/ai.json": library.body if ai else b"[]",
+        "/map.json": json.dumps([coords.get(p) for p, *_ in rows]).encode(),
+        "/ucs.json": json.dumps(
+            {
+                "categories": [label(r) for r in ROWS],
+                "items": cats,
+                "count": int(engine.valid.sum()) if ai else 0,
+            }
+        ).encode(),
+    }
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    except OSError as e:
+        raise SystemExit(
+            f"Cannot bind port {port}. Close the existing Foley server or use --port. {e}"
+        )
+    print(url, flush=True)
+    if open_browser:
+        webbrowser.open(url + ("#map" if show_map else ""))
+    with server:
+        server.serve_forever()
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.headers.get("Host") != url.split("/")[2]:
+            return self.send_error(403)
+        if self.headers.get("Sec-Fetch-Site") == "cross-site":
+            return self.send_error(403)
+        req = urlsplit(self.path)
+        p = req.path
+        params = parse_qs(req.query)
+        if p.startswith("/play/"):
+            if (
+                not p[6:].isascii()
+                or not p[6:].isdigit()
+                or len(p) > 15
+                or int(p[6:]) >= len(rows)
+                or params.get("library") != [library_id]
+            ):
+                return self.send_error(404)
+            try:
+                path = source(rows[int(p[6:])][0])
+            except (ValueError, OSError):
+                return self.send_error(404)
+            if not os.path.isfile(path):
+                return self.send_error(404)
+            return self.play(path)
+        if p in static:
+            body = static[p]
+        elif p == "/meaning" and engine:
+            q = params.get("q", [""])[0].strip()
+            if not q or len(q) > 240:
+                return self.send_error(400)
+            try:
+                body = json.dumps(engine.query(q)).encode()
+            except ValueError as e:
+                body = json.dumps({"error": str(e)}).encode()
+        elif (
+            library
+            and p.startswith("/similar/")
+            and p[9:].isascii()
+            and p[9:].isdigit()
+            and len(p) < 17
+        ):
+            body = json.dumps(library.similar(int(p[9:]), params.get("focus", ["all"])[0])).encode()
+        else:
+            return self.send_error(404)
+        self.send_response(200)
+        self.send_header(
+            "Content-Type",
+            {"/": "text/html; charset=utf-8", "/Pretendard.woff2": "font/woff2"}.get(
+                p, "application/json"
+            ),
+        )
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def play(self, path):
+        if sf is None and (
+            path.lower().endswith((".wav", ".mp3", ".ogg", ".opus", ".flac", ".m4a"))
+            or not shutil.which("ffmpeg")
+        ):
+            with open(path, "rb") as f:
+                self.send_response(200)
+                self.send_header(
+                    "Content-Type", mimetypes.guess_type(path)[0] or "application/octet-stream"
+                )
+                self.send_header("Content-Length", str(os.fstat(f.fileno()).st_size))
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                try:
+                    shutil.copyfileobj(f, self.wfile, 65536)
+                except ConnectionError:
+                    pass
+            return
+        # Stream PCM without the process startup cost on rapid audition.
+        try:
+            f = sf.SoundFile(path) if sf else None
+        except (RuntimeError, OSError, ValueError):
+            f = None
+        if f is not None:
+            with f:
+                n, c, r = len(f), f.channels, f.samplerate
+                size = n * c * 2
+                if c <= 2 and 8000 <= r <= 192000 and 0 < size < 4294967259:
+                    header = struct.pack(
+                        "<4sI4s4sIHHIIHH4sI",
+                        b"RIFF",
+                        size + 36,
+                        b"WAVE",
+                        b"fmt ",
+                        16,
+                        1,
+                        c,
+                        r,
+                        r * c * 2,
+                        c * 2,
+                        16,
+                        b"data",
+                        size,
+                    )
+                    try:
+                        self.send_response(200)
+                        self.send_header("Content-Type", "audio/wav")
+                        self.send_header("Content-Length", str(size + 44))
+                        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+                        self.end_headers()
+                        self.wfile.write(header)
+                        while True:
+                            block = f.read(16384, dtype="float32")
+                            if not block.size:
+                                break
+                            self.wfile.write(
+                                np.clip(block * 32768, -32768, 32767).astype("<i2").tobytes()
+                            )
+                    except (ConnectionError, OSError, RuntimeError):
+                        pass
+                    return
+        if not shutil.which("ffmpeg"):
+            return self.send_error(415)
+        with subprocess.Popen(
+            [
+                "ffmpeg",
+                "-nostdin",
+                "-v",
+                "error",
+                "-protocol_whitelist",
+                "file,pipe",
+                "-i",
+                path,
+                "-vn",
+                "-ac",
+                "2",
+                "-ar",
+                "44100",
+                "-f",
+                "wav",
+                "pipe:1",
+            ],
+            stdout=subprocess.PIPE,
+        ) as proc:
+            try:
+                buf = proc.stdout.read(16384)
+                if not buf:
+                    return self.send_error(422)
+                self.send_response(200)
+                self.send_header("Content-Type", "audio/wav")
+                self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+                self.end_headers()
+                while buf:
+                    self.wfile.write(buf)
+                    buf = proc.stdout.read(65536)
+            except (ConnectionError, OSError):
+                pass
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+
+    def log_message(self, *args):
+        pass

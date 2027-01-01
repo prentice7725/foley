@@ -1,0 +1,393 @@
+<!doctype html><html lang="ko"><meta charset=utf-8><title>Foley · SFX 보관함</title>
+<meta name=viewport content="width=device-width,initial-scale=1"><link rel=preload href="/Pretendard.woff2" as=font type="font/woff2" crossorigin>
+<style>/*MAPCSS*/
+/*STUDIO*/</style>
+<svg style="position:absolute;width:0;height:0" aria-hidden=true><symbol id="i-audio-lines" viewBox="0 0 24 24">
+  <path d="M2 10v3" />
+  <path d="M6 6v11" />
+  <path d="M10 3v18" />
+  <path d="M14 8v7" />
+  <path d="M18 5v13" />
+  <path d="M22 10v3" />
+</symbol><symbol id="i-headphones" viewBox="0 0 24 24">
+  <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
+</symbol><symbol id="i-search" viewBox="0 0 24 24">
+  <path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+</symbol><symbol id="i-sparkles" viewBox="0 0 24 24">
+  <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
+  <path d="M20 2v4" />
+  <path d="M22 4h-4" />
+  <circle cx="4" cy="20" r="2" />
+</symbol><symbol id="i-list" viewBox="0 0 24 24">
+  <path d="M3 5h.01" />
+  <path d="M3 12h.01" />
+  <path d="M3 19h.01" />
+  <path d="M8 5h13" />
+  <path d="M8 12h13" />
+  <path d="M8 19h13" />
+</symbol><symbol id="i-map" viewBox="0 0 24 24">
+  <path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" />
+  <path d="M15 5.764v15" />
+  <path d="M9 3.236v15" />
+</symbol><symbol id="i-star" viewBox="0 0 24 24">
+  <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" />
+</symbol><symbol id="i-folder-open" viewBox="0 0 24 24">
+  <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+</symbol><symbol id="i-timer" viewBox="0 0 24 24">
+  <line x1="10" x2="14" y1="2" y2="2" />
+  <line x1="12" x2="15" y1="14" y2="11" />
+  <circle cx="12" cy="14" r="8" />
+</symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24">
+  <path d="M10 5H3" />
+  <path d="M12 19H3" />
+  <path d="M14 3v4" />
+  <path d="M16 17v4" />
+  <path d="M21 12h-9" />
+  <path d="M21 19h-5" />
+  <path d="M21 5h-7" />
+  <path d="M8 10v4" />
+  <path d="M8 12H3" />
+</symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24">
+  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+</symbol><symbol id="i-layers" viewBox="0 0 24 24">
+  <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+</symbol><symbol id="i-library" viewBox="0 0 24 24">
+  <path d="m16 6 4 14" />
+  <path d="M12 6v14" />
+  <path d="M8 8v12" />
+  <path d="M4 4v16" />
+</symbol><symbol id="i-tags" viewBox="0 0 24 24">
+  <path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z" />
+  <path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193" />
+  <circle cx="10.5" cy="6.5" r=".5" fill="currentColor" />
+</symbol><symbol id="i-play" viewBox="0 0 24 24">
+  <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+</symbol><symbol id="i-pause" viewBox="0 0 24 24">
+  <rect x="14" y="3" width="5" height="18" rx="1" />
+  <rect x="5" y="3" width="5" height="18" rx="1" />
+</symbol><symbol id="i-volume-2" viewBox="0 0 24 24">
+  <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
+  <path d="M16 9a5 5 0 0 1 0 6" />
+  <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+</symbol><symbol id="i-copy" viewBox="0 0 24 24">
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</symbol><symbol id="i-check" viewBox="0 0 24 24">
+  <path d="M20 6 9 17l-5-5" />
+</symbol><symbol id="i-skip-back" viewBox="0 0 24 24">
+  <path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" />
+  <path d="M3 20V4" />
+</symbol><symbol id="i-skip-forward" viewBox="0 0 24 24">
+  <path d="M21 4v16" />
+  <path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" />
+</symbol><symbol id="i-scan" viewBox="0 0 24 24">
+  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+</symbol><symbol id="i-crosshair" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" />
+  <line x1="22" x2="18" y1="12" y2="12" />
+  <line x1="6" x2="2" y1="12" y2="12" />
+  <line x1="12" x2="12" y1="6" y2="2" />
+  <line x1="12" x2="12" y1="22" y2="18" />
+</symbol><symbol id="i-minus" viewBox="0 0 24 24">
+  <path d="M5 12h14" />
+</symbol><symbol id="i-plus" viewBox="0 0 24 24">
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</symbol><symbol id="i-arrow-left" viewBox="0 0 24 24">
+  <path d="m12 19-7-7 7-7" />
+  <path d="M19 12H5" />
+</symbol><symbol id="i-hard-drive" viewBox="0 0 24 24">
+  <path d="M10 16h.01" />
+  <path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+  <path d="M21.946 12.013H2.054" />
+  <path d="M6 16h.01" />
+</symbol><symbol id="i-audio-waveform" viewBox="0 0 24 24">
+  <path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2" />
+</symbol><symbol id="i-arrow-down-wide-narrow" viewBox="0 0 24 24">
+  <path d="m3 16 4 4 4-4" />
+  <path d="M7 20V4" />
+  <path d="M11 4h10" />
+  <path d="M11 8h7" />
+  <path d="M11 12h4" />
+</symbol><symbol id="i-x" viewBox="0 0 24 24">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol><symbol id="i-music-2" viewBox="0 0 24 24">
+  <path d="m19 6-5.2-3.9a.5.5 0 0 0-.8.4V18" />
+  <circle cx="9" cy="18" r="4" />
+</symbol><symbol id="i-keyboard" viewBox="0 0 24 24">
+  <path d="M10 8h.01" />
+  <path d="M12 12h.01" />
+  <path d="M14 8h.01" />
+  <path d="M16 12h.01" />
+  <path d="M18 8h.01" />
+  <path d="M6 8h.01" />
+  <path d="M7 16h10" />
+  <path d="M8 12h.01" />
+  <rect width="20" height="16" x="2" y="4" rx="2" />
+</symbol></svg>
+
+<aside>
+<h1><span class=brand><svg class="ico" aria-hidden="true"><use href="#i-audio-lines"/></svg></span>Foley</h1>
+<section class=shelf><div id=primary></div></section>
+<section class=sidehead><h3>카테고리</h3><select id=mode aria-label="분류 기준"><option>통합 분류</option><option>파일명 분류</option><option>내 태그</option><option>AI 음향만</option></select></section>
+<div id=cats></div>
+<div class=storage><svg class="ico" aria-hidden="true"><use href="#i-hard-drive"/></svg><div><strong id=folderName class=clip>로컬 보관함</strong><small id=coverage></small><small id=uStats></small></div><i title="로컬 보관함"></i></div>
+</aside>
+<main>
+<header><div class=searchbox><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id=q placeholder="파일명, 태그 또는 찾고 싶은 소리를 입력하세요" maxlength=240 autocomplete=off aria-label="소리 검색"><kbd>/</kbd><button id=clearQ hidden aria-label="검색어 지우기"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div><select id=queryMode aria-label="문장 검색 방식"><option>CLAP + 태그</option><option>CLAP 음향만</option></select><button id=meaning title="문장 검색 (Ctrl + Enter)"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"/></svg> 문장 검색</button></header>
+<section id=workspace>
+<div class=topline><h2 id=heading>전체 사운드</h2><span id=count>준비 중</span>
+<div class=options><label><input type=checkbox id=group checked> 포맷 묶기</label><div class=sorter><svg class="ico" aria-hidden="true"><use href="#i-arrow-down-wide-narrow"/></svg><select id=sort aria-label="정렬 기준"><option>기본순</option><option>짧은 순</option><option>긴 순</option><option>이름순</option></select></div></div><div id=views><button id=listView aria-pressed=true><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg> 목록</button><button id=mapView aria-pressed=false title="M으로 전환"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg> 소리 지도</button></div></div>
+<div id=tools><label><svg class="ico" aria-hidden="true"><use href="#i-folder-open"/></svg><select id=pack aria-label="사운드 팩"><option value="">모든 팩</option></select></label><label><svg class="ico" aria-hidden="true"><use href="#i-timer"/></svg><select id=duration aria-label="재생 길이"><option value="">모든 길이</option><option value="1">1초 이하</option><option value="3">1~3초</option><option value="10">3~10초</option><option value="11">10초 초과</option><option value="?">길이 미확인</option></select></label><label><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg><select id=uMain aria-label="UCS 대분류"><option value="">UCS 전체</option></select></label><label><select id=uSub aria-label="UCS 세부 분류" disabled><option value="">모든 세부 분류</option></select></label><button id=reset title="필터 초기화"><svg class="ico" aria-hidden="true"><use href="#i-rotate-ccw"/></svg> 초기화</button></div>
+<div id=semanticInfo hidden></div>
+<div id=source hidden><button id=back><svg class="ico" aria-hidden="true"><use href="#i-arrow-left"/></svg> 돌아가기</button><b id=ref class=clip></b><select id=focus title="유사음 비교 기준"><option value=hybrid>통합 추천</option><option value=all>음향 균형</option><option value=character>소리 성격</option><option value=spectrum>주파수 분포</option><option value=shape>강약과 길이</option></select><button id=compare>▶ 기준음 A</button></div><section id=atlas hidden>
+<div id=mapbar><button id=fitMap><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg> 전체 보기</button><button id=locate disabled><svg class="ico" aria-hidden="true"><use href="#i-crosshair"/></svg> 선택음 위치</button><button id=starMap disabled>☆ 즐겨찾기</button><label title="점 위에 0.25초 머물면 미리 듣습니다"><input id=autoMap type=checkbox> 마우스 올려 듣기</label><span id=scaleMap>1×</span><button id=minusMap aria-label="축소">−</button><button id=plusMap aria-label="확대">+</button></div>
+<div id=plot><canvas id=field aria-label="음향 유사도 지도"></canvas><div id=activeMapDot hidden></div><div id=hoverDot hidden></div><div id=tipMap hidden></div><div id=mapNote hidden></div></div>
+<div id=keyMap></div></section><div class="cols listHead"><span></span><span>사운드</span><span class=tagcol>태그</span><span class=profile title="분석 구간의 상대 강약">강약</span><span class=format>형식</span><span>길이</span></div><div id=list></div></section><div id=hint>↑ ↓ 이동하며 듣기　　 Space 재생 / 정지　　 F 즐겨찾기　　 / 검색　　 ·　 S 유사음　 A 기준음　 ·　 태그 수정에서 분류 근거 확인</div></main>
+<footer>
+<div class=transport><button id=prev aria-label="이전 소리"><svg class="ico" aria-hidden="true"><use href="#i-skip-back"/></svg></button><button id=play aria-label="재생 또는 일시 정지"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button><button id=next aria-label="다음 소리"><svg class="ico" aria-hidden="true"><use href="#i-skip-forward"/></svg></button></div>
+<div id=details class=clip><div id=title class=clip>소리를 선택하세요</div><small class=clip id=aiDetail></small><small class=clip id=info>목록을 클릭하면 바로 재생합니다</small></div>
+<div id=meter><progress id=elapsed value=0 max=1></progress><small id=time>0:00</small></div>
+<label class=volume><svg class="ico" aria-hidden="true"><use href="#i-volume-2"/></svg><input id=vol type=range min=0 max=100 value=45 title="음량"></label>
+<div class=actions><button id=edit title="태그 수정" disabled><svg class="ico" aria-hidden="true"><use href="#i-tags"/></svg><span>태그 수정</span></button><button id=copy title="경로 복사" disabled><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>경로 복사</span></button><button id=find disabled><svg class="ico" aria-hidden="true"><use href="#i-audio-waveform"/></svg> 비슷한 소리</button></div>
+</footer>
+<dialog id=editor>
+<h2><svg class="ico" aria-hidden="true"><use href="#i-tags"/></svg> 태그 수정</h2><div id=editing class=clip></div><p id=explain style="white-space:pre-line;font-size:13px"></p>
+<p>쉼표로 구분해 주세요. 수정한 태그는 이 브라우저에 저장되며 AI 분류보다 우선합니다.</p>
+<label id=ucsEditLabel for=ucsEdit>UCS 분류 수정</label><select id=ucsEdit></select><input id=labels maxlength=150 placeholder="금속, 타격, 검"><button id=reuse>기준음 태그 가져오기</button>
+<hr><nav><button id=remove>자동 분류로 복원</button><span style="flex:1"></span><button onclick="$('editor').close()">취소</button><button id=save>저장</button></nav></dialog>
+<script>
+const $=id=>document.getElementById(id), dict={
+'타격':'hit|impact|punch|slam|thud|smash|strike|clank|clang','무기':'weapon|gun|sword|blade|rifle|pistol|shotgun|knife|bow|bullet|reload','폭발':'explosion|blast|explode|boom','마법':'magic|spell|wizard|cast|mana|magical','괴물':'monster|creature|beast|zombie|dragon|growl|roar|demon','발소리':'footstep|steps|footsteps|walk|walking|running|feet|foot','UI':'ui|interface|button|click|menu|notification|beep|cursor|select|confirm','전환':'transition|whoosh|swish|swoosh|riser|sweep|woosh','환경':'amb|ambience|ambient|ambiance|atmosphere|wind|rain|forest|ocean|beach|thunder|river|birds|nature','기계':'machine|mechanical|motor|engine|gear|robot|machinery','차량':'vehicle|car|truck|train|helicopter|plane|motorcycle|cars','목소리':'voice|yell|scream|vocal|breath|laugh|cry|grunt|shout|human','동물':'animal|dog|cat|bird|horse|insect|frog|wolf|animals','금속':'metal|metallic|steel|iron|armor|armour|chain|aluminum|brass','유리':'glass|bottle|crystal','나무':'wood|wooden|tree|plank','물':'water|splash|liquid|drip|underwater|waves','불':'fire|flame|burning|fireball','반복':'loop|loops|looping','취소':'cancel|back|decline','확인':'confirm|accept|success','검':'sword|blade','돌':'rock|stone|concrete|gravel','문':'door|gate','피격':'hurt|pain|hit|damage','총':'gun|rifle|shotgun|pistol','바람':'wind|windy','비':'rain|rainfall','클릭':'click|button','점프':'jump','동전':'coin|coins','보상':'reward|pickup|collect|coin|bonus'}
+let catalog={}
+const cfg=/*CONFIG*/null
+const storeKey=k=>'foley.'+cfg.library+'.'+k
+$('folderName').textContent=cfg.name;$('folderName').title=cfg.root
+/*CONTEXT*/
+/*DISCOVERY*/
+const rules=Object.entries(dict).map(([k,v])=>[k,new RegExp('\\b('+v+')\\b','i')])
+let pageStart=0,playing=null,meta,anchor=null,previous=null,rank=new Map(),request=0
+let all=[],view=[],cur=null,cat='전체',limit=100,fav=new Set(JSON.parse(localStorage.getItem(storeKey('fav'))||'[]')),a=new Audio()
+a.volume=.45
+const glyph=name=>'<svg class="ico" aria-hidden="true"><use href="#i-'+name+'"/></svg>'
+function hints(on){
+ const items=on?[['클릭','재생'],['휠','확대·축소'],['드래그','이동'],['F','즐겨찾기'],['S','유사음'],['M','목록']]:[['↑ ↓','이동하며 듣기'],['Space','재생·정지'],['F','즐겨찾기'],['S','유사음'],['A','기준음'],['M','지도']]
+ $('hint').innerHTML=items.map(([k,s])=>'<span><kbd>'+k+'</kbd>'+s+'</span>').join('')
+}
+hints(false)
+function bars(x){
+ const vals=meta[x.id]?.[6]
+ if(!vals)return ''
+ return '<svg class="levels" viewBox="0 0 128 32" preserveAspectRatio="none" aria-hidden="true">'+vals.map((level,i)=>{
+ const h=Math.max(2,level*.3)
+ return '<rect x="'+(4*i)+'" y="'+(16-h/2)+'" width="2.6" height="'+h+'" rx="1.3"/>'
+ }).join('')+'</svg>'
+}
+/*ATLAS*/
+function make([p,s,d,c,h],id){
+ let parts=p.split('\\'),file=parts.pop(),pack=parts[0]||'루트 폴더',name=file.replace(/\.[^.]+$/,''),ext=file.split('.').pop().toUpperCase()
+ let words=[...parts.slice(1),name].join(' ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_\d-]/g,' ')
+ let tags=rules.filter(([k,r])=>r.test(words)).map(x=>x[0])
+ if(!tags.length)tags.push('미분류')
+ let [ai,raw,duration,ok,refTags=[],refKind='']=meta[id]||[['미분석'],[],0,false]
+ d=d||duration
+ let desc=raw.map(([name,v,ko])=>(ko||name)+' '+v.toFixed(2)).join('  ·  ')
+ let suggested=refTags.length?refTags:ai
+ return {id,p,d,c,h,pack,file,ext,tags,ai,desc,ok,suggested,refKind,key:[pack,...parts.slice(1).filter(x=>!/^(mono|stereo|wav|ogg|mp3|m4a|aif)( files| [(][hs]d[)])?$/i.test(x)),name].join('/').toLowerCase(),text:(refTags.join(' ')+' '+ai.join(' ')+' '+raw.flat().join(' ')+' '+p+' '+words+' '+tags.join(' ')).toLowerCase()}
+}
+const savedTags=JSON.parse(localStorage.getItem(storeKey('foleyTags'))||'{}')
+function category(x){
+ switch($('mode').selectedIndex){
+ case 1:return x.tags
+ case 3:return x.ai
+ case 2:return savedTags[x.p]||['미지정']
+ default:return savedTags[x.p]||x.hybrid
+ }}
+function describe(x){
+ $('aiDetail').textContent=[x.pack,(savedTags[x.p]||x.hybrid).slice(0,3).join(' · '),x.ext+(x.c?' · '+x.c+'ch':'')].join('  /  ')
+ $('edit').disabled=false
+}
+$('edit').onclick=()=>{
+ if(!cur)return
+ $('ucsEdit').value=manualUcs[cur.p]||'';$('ucsEdit').options[0].textContent='자동 · '+ucsTitle(cur.auto)+' ('+cur.evidence+')';$('editing').textContent=cur.file;$('explain').textContent='UCS · '+ucsTitle(code(cur))+'\n'+cur.reason
+ $('labels').value=(savedTags[cur.p]||cur.hybrid).join(', ')
+ $('reuse').hidden=!anchor||anchor===cur||!savedTags[anchor.p]
+ $('editor').showModal();$('labels').select()
+}
+$('reuse').onclick=()=>$('labels').value=savedTags[anchor.p].join(', ')
+$('save').onclick=()=>{
+ if($('ucsEdit').value)manualUcs[cur.p]=$('ucsEdit').value
+ else delete manualUcs[cur.p]
+ localStorage.setItem(storeKey('foleyUcs'),JSON.stringify(manualUcs));refreshUcs()
+ let values=[...new Set($('labels').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean))]
+ if(values.length&&values.join('|')!==cur.hybrid.join('|'))savedTags[cur.p]=values
+ else delete savedTags[cur.p]
+ localStorage.setItem(storeKey('foleyTags'),JSON.stringify(savedTags))
+ let pos=$('list').scrollTop,oldLimit=limit,oldPage=pageStart
+ $('editor').close();describe(cur);sidebar();filter();pageStart=Math.min(oldPage,Math.max(0,view.length-100));limit=oldLimit;draw();$('list').scrollTop=pos
+}
+$('remove').onclick=()=>{$('ucsEdit').value='';$('labels').value='';$('save').click()}
+function sidebar(){
+ let counts=new Map();for(let x of all)for(let k of category(x))counts.set(k,(counts.get(k)||0)+1)
+ let options=[...counts.keys()].sort((a,b)=>a.localeCompare(b,'ko'))
+ $('cats').replaceChildren();$('primary').replaceChildren()
+ for(let k of ['전체','★ 즐겨찾기',...options]){
+ let b=document.createElement('button');b.className=cat===k?'on':''
+ let top=k==='전체'||k.startsWith('★')
+ if(top)b.innerHTML=glyph(k==='전체'?'library':'star')
+ else{let dot=document.createElement('i');b.append(dot)}
+ let text=document.createElement('span');text.className='clip';text.textContent=k==='전체'?'전체 사운드':k.replace(/^★ /,'');b.append(text)
+ let n=document.createElement('em');n.textContent=(k==='전체'?all.length:k.startsWith('★')?fav.size:counts.get(k)).toLocaleString();b.append(n);b.onclick=()=>{cat=k;sidebar();filter()};$(top?'primary':'cats').append(b)
+ }}
+function filter(){
+ let terms=semantic?[]:$('q').value.toLowerCase().trim().split(/\s+/),dur=$('duration').value,pack=$('pack').value
+ view=all.filter(x=>matchesUcs(x)&&(!pack||x.pack===pack)&&(cat==='전체'||(cat.startsWith('★')?fav.has(x.p):category(x).includes(cat)))&&(!dur||dur==(!x.d?'?':x.d<=1?1:x.d<=3?3:x.d<=10?10:11))&&terms.every(t=>($('mode').selectedIndex===3?x.text:x.search).includes(t)||ucsSearch(x,t)||(savedTags[x.p]||[]).some(k=>k.toLowerCase().includes(t))))
+ if(anchor)view=view.filter(x=>rank.has(x.id)&&(!$('group').checked||(x.key!==anchor.key&&x.file.replace(/\.[^.]+$/,'').toLowerCase()!==anchor.file.replace(/\.[^.]+$/,'').toLowerCase()))).sort((a,b)=>rank.get(a.id)-rank.get(b.id))
+ if(semantic&&!anchor)view=view.filter(x=>resultRank.has(x.id)).sort((a,b)=>resultRank.get(a.id)-resultRank.get(b.id))
+ let total=view.length
+ if($('group').checked){
+ let m=new Map()
+ for(let x of view){let old=m.get(x.key);if(!old||(!anchor&&!semantic&&(fav.has(x.p)||(!fav.has(old.p)&&x.ext==='WAV'))))m.set(x.key,x)}
+ view=[...m.values()]}
+ let s=$('sort').selectedIndex
+ if(semantic&&!anchor){view=view.slice(0,500);total=view.length}
+ if(s&&!anchor&&!semantic)view.sort((x,y)=>s===3?x.file.localeCompare(y.file):!x.d-!y.d||(s===1?1:-1)*(x.d-y.d))
+ $('heading').textContent=anchor?'비슷한 소리':semantic?'문장 검색 결과':$('q').value.trim()?'검색 결과':cat==='전체'?'전체 사운드':cat.replace(/^★ /,'')
+ $('count').textContent=view.length.toLocaleString()+'개'
+ $('count').title='포맷 묶기 전 '+total.toLocaleString()+'개'
+ $('clearQ').hidden=!$('q').value
+ $('q').parentElement.classList.toggle('typing',!!$('q').value)
+ pageStart=0;limit=100;$('list').scrollTop=0;draw();atlas.update()
+}
+function draw(){
+ if(atlas.visible())return
+ let l=$('list');l.replaceChildren()
+ if(!view.length)l.innerHTML='<div class="empty">'+glyph('search')+'<strong>조건에 맞는 소리가 없어요</strong>검색어나 필터를 바꿔 보세요.</div>'
+ if(pageStart>0){let prev=document.createElement('button');prev.textContent='↑ 앞의 100개 보기';prev.onclick=()=>{pageStart=Math.max(0,pageStart-100);draw()};l.append(prev)}
+ view.slice(pageStart,limit).forEach((x,offset)=>{
+ let i=pageStart+offset
+ let r=document.createElement('div');r.className='row'+(x===cur?' active':'');r.id='r'+i;r.title=x.p+'\n'+ucsTitle(code(x))+' · '+(manualUcs[x.p]?'내 분류':x.evidence)+'\n'+x.reason
+ r.classList.add('cols')
+ r.innerHTML='<button aria-label="즐겨찾기"></button><div class=clip><div class=clip></div><small class=clip></small></div><div class=tagcol></div><div class=profile>'+bars(x)+'</div><em class=format></em><span></span>'
+ let b=r.firstChild;b.innerHTML=glyph('star');b.className=fav.has(x.p)?'star':'';b.onclick=e=>{e.stopPropagation();toggle(x)}
+ r.children[1].firstChild.textContent=((anchor||semantic)?(i+1)+'.  ':'')+x.file
+ let ub=document.createElement('span');ub.className='ucsId';ub.textContent=code(x)||'미분류'
+ r.querySelector('small').append(ub,x.collection||x.pack)
+ for(const t of category(x).slice(0,2)){let chip=document.createElement('span');chip.className='clip';chip.textContent=t;r.children[2].append(chip)}
+ r.querySelector('em').textContent=x.ext;r.querySelector('em').title=x.c?x.c+'채널':x.ext
+ r.lastChild.textContent=x.d?(x.d>=60?Math.floor(x.d/60)+':'+String(Math.floor(x.d%60)).padStart(2,'0'):x.d.toFixed(2)+' s'):'—';r.lastChild.title=x.d?x.d.toFixed(2)+'초':''
+ r.onclick=()=>listen(i);l.append(r)})
+ if(limit<view.length){let b=document.createElement('button');b.id='more';b.textContent='100개 더 보기';b.onclick=()=>{limit+=100;draw()};l.append(b)}
+}
+function toggle(x){fav.has(x.p)?fav.delete(x.p):fav.add(x.p);localStorage.setItem(storeKey('fav'),JSON.stringify([...fav]));sidebar();let pos=$('list').scrollTop,oldPage=pageStart;filter();pageStart=Math.min(oldPage,Math.max(0,view.length-100));limit=pageStart+Math.ceil(pos/50)+100;draw();$('list').scrollTop=pos}
+function listen(i){
+ if(!view[i])return
+ cur=view[i];if(atlas.visible())atlas.select(cur);else{if(i<pageStart||i>=limit){pageStart=Math.max(0,i-40);limit=i+100;draw()}
+ document.querySelector('.row.active')?.classList.remove('active');$('r'+i).classList.add('active');$('r'+i).scrollIntoView({block:'nearest'})}
+ $('title').textContent=cur.file;$('info').textContent=cur.p;$('copy').disabled=false;copyLabel(false);$('title').title=cur.p
+ $('find').disabled=!cur.ok;describe(cur);$('aiDetail').title=cur.reason
+ playFile(cur)
+}
+function playFile(x){
+ playing=x;$('compare').textContent=anchor===x?'▶ 기준음 재생 중':'▶ 기준음 A'
+ a.src='/play/'+x.id+'?library='+cfg.library;a.play().catch(e=>{if(e.name!=='AbortError')$('info').textContent='재생 실패 · 파일 경로와 FFmpeg를 확인하세요'})
+}
+function copyLabel(ok){$('copy').innerHTML=glyph(ok?'check':'copy')+'<span>'+(ok?'복사 완료':'경로 복사')+'</span>'}
+$('clearQ').onclick=()=>{$('q').value='';$('q').oninput();$('q').focus()}
+$('prev').onclick=()=>listen(Math.max(0,view.indexOf(cur)-1))
+$('next').onclick=()=>listen(Math.min(view.length-1,view.indexOf(cur)+1))
+function transport(running){$('play').innerHTML=glyph(running?'pause':'play');document.body.classList.toggle('playing',running)}
+a.onended=()=>{$('compare').textContent='▶ 기준음 A';transport(false)}
+a.onplay=()=>transport(true);a.onpause=()=>transport(false)
+a.ontimeupdate=()=>{
+ let t=a.currentTime
+ $('time').textContent=playing?.d&&playing.d<10?t.toFixed(2)+' s':Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+ $('elapsed').value=Math.min(1,t/(isFinite(a.duration)&&a.duration?a.duration:playing?.d||1))
+}
+$('play').onclick=()=>!cur?listen(0):playing!==cur||a.ended?playFile(cur):!a.paused?a.pause():a.play()
+$('copy').onclick=async()=>{if(cur){await navigator.clipboard.writeText(cfg.root+cur.p.split('\\').join(cfg.sep));copyLabel(true)}}
+$('q').oninput=()=>{clearSentence();filter()};for(let id of ['pack','duration','group','sort'])$(id).onchange=filter
+$('mode').onchange=()=>{cat='전체';sidebar();filter()}
+function clearSimilar(){
+ request++;anchor=null;previous=null;$('source').hidden=true;$('sort').disabled=false
+}
+const controls=['q','pack','duration','sort','mode']
+$('find').onclick=()=>findMatches(cur)
+$('focus').onchange=()=>{$('focus').blur();findMatches(anchor,true)}
+async function findMatches(x,keep=false){
+ const token=++request
+ if(!x?.ok)return
+ try{
+ let result=await fetch('/similar/'+x.id+'?focus='+$('focus').value).then(r=>r.json())
+ if(token!==request)return
+ if($('focus').value==='hybrid'){
+  const skip=new Set(['동물','환경','반복','열기','닫기','확인','취소','피격','미분류','판단 보류','미분석','분석 실패','음악','무음'])
+  const keys=t=>savedTags[t.p]||unique([...t.direct,...t.where,...(t.refKind?t.suggested:[])])
+  const important=new Set(keys(x).filter(k=>!skip.has(k)))
+  const weights=new Map()
+  for(let k of important){
+   const count=all.filter(y=>y.hybrid.includes(k)).length
+   weights.set(k,Math.min(.35,.052*Math.log((all.length+1)/(count+1))))
+  }
+  for(let entry of result){
+   let y=all[entry[0]]
+   let shared=keys(y).filter(k=>important.has(k))
+   let bonus=shared.reduce((total,k)=>total+weights.get(k),0)
+   if(y.family===x.family&&x.family.n<=50)bonus+=.32
+   entry[1]+=Math.min(.78,bonus)
+  }
+  result.sort((a,b)=>b[1]-a[1]);result=result.slice(0,500)
+ }
+ if(!result.length){$('info').textContent='유사음 후보가 없습니다';return}
+ if(!anchor)previous={cat,semantic,main:$('uMain').value,sub:$('uSub').value,values:controls.map(id=>$(id).value),group:$('group').checked,top:$('list').scrollTop,pageStart,limit}
+ anchor=x;rank=new Map(result.map(([id],i)=>[id,i]));if(!keep){clearSentence();setUcs('','');cat='전체'
+ $('q').value='';for(let id of ['pack','duration','sort'])$(id).selectedIndex=0}
+ $('compare').textContent='▶ 기준음 A';$('sort').disabled=true;$('source').hidden=false;$('ref').textContent='기준음 · '+x.file;$('ref').title=x.p
+ sidebar();filter()
+ }catch(e){$('info').textContent='유사음 검색 실패 · 서버를 확인하세요'}
+}
+$('compare').onclick=()=>{if(anchor){playFile(anchor);$('time').textContent='A'}}
+$('back').onclick=()=>{
+ let old=previous;clearSimilar()
+ cat=old.cat;setUcs(old.main,old.sub);restoreSentence(old.semantic);controls.forEach((id,i)=>$(id).value=old.values[i]);$('group').checked=old.group
+ sidebar();filter();pageStart=old.pageStart;limit=old.limit;draw();$('list').scrollTop=old.top
+}
+$('reset').onclick=()=>{clearSimilar();clearSentence();atlas.reset();setUcs('','');cat='전체';$('q').value='';for(let id of ['pack','duration','sort'])$(id).selectedIndex=0;$('group').checked=true;sidebar();filter()}
+document.onkeydown=e=>{
+ if(e.isComposing)return
+ if($('editor').open){if(e.key==='Enter'&&e.target===$('labels'))$('save').click();return}
+ if(cfg.ai&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();sentenceSearch();return}
+ if(e.ctrlKey||e.metaKey||e.altKey)return
+ if(e.key==='Escape'&&semantic){clearSentence();$('q').value='';filter();return}
+ if(e.key==='Escape'&&anchor&&e.target!==$('q'))return $('back').click()
+ if(e.key==='Escape')return document.activeElement.blur()
+ if(e.target===$('q')&&e.key!=='ArrowDown'&&e.key!=='Enter')return
+ if(e.target.tagName==='SELECT'||(e.key==='Enter'&&e.target.tagName==='BUTTON'))return
+ if(cfg.ai&&e.key.toLowerCase()==='m'){atlas.switchTo(!atlas.visible());return}
+ let i=view.indexOf(cur)
+ if(e.key==='ArrowDown'||e.key==='Enter'){document.activeElement.blur();listen(e.key==='Enter'?0:i+1)}
+ else if(e.key==='ArrowUp')listen(Math.max(0,i-1))
+ else if(e.key===' ')$('play').click()
+ else if(e.key.toLowerCase()==='f'&&cur)toggle(cur)
+ else if(e.key.toLowerCase()==='s')$('find').click()
+ else if(e.key.toLowerCase()==='a'&&anchor)$('compare').click()
+ else if(e.key==='/')$('q').focus()
+ else return
+ e.preventDefault()}
+Promise.all(['/index.json','/ai.json','/catalog.json','/ucs.json'].map(u=>fetch(u).then(r=>r.json()))).then(([rows,ai,map,ucs])=>{catalog=map;meta=ai;all=rows.map(make);enrich(all);setupUcs(ucs);
+if(cfg.ai){atlas.init()}else{
+ for(const id of ['meaning','queryMode','mapView','find'])$(id).hidden=true
+ $('mode').options[3].disabled=true;$('uStats').textContent='기본 모드'
+ $('q').placeholder='파일명 또는 태그 검색'
+ $('hint').innerHTML='<span>↑ ↓ 이동하며 듣기</span><span>Space 재생·정지</span><span>F 즐겨찾기</span><span>/ 검색</span>'
+}
+$('coverage').textContent='AI 분석  '+all.filter(x=>x.ok).length.toLocaleString()+' / '+all.length.toLocaleString();for(let p of new Set(all.map(x=>x.pack)))$('pack').add(new Option(p,p));sidebar();filter()}).catch(e=>{$('count').textContent='목록 로드 실패 · 기존 서버 창을 닫고 Start.cmd를 다시 실행하세요';console.error(e)})
+</script></html>

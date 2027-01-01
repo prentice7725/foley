@@ -1,0 +1,57 @@
+{
+  "yamnet.onnx": {
+    "url": "https://huggingface.co/zeropointnine/yamnet-onnx/resolve/ac2ca3bd45d12ec1f19f1144205ea529b4e9dedf/yamnet.onnx",
+    "sha256": "1510041dce24a2e9e84ec546807ac408ae496da6d1ed41bc3ccba649623f8e19",
+    "size": 16093603
+  },
+  "yamnet_class_map.csv": {
+    "url": "https://huggingface.co/zeropointnine/yamnet-onnx/resolve/ac2ca3bd45d12ec1f19f1144205ea529b4e9dedf/yamnet_class_map.csv",
+    "sha256": "cdf24d193e196d9e95912a2667051ae203e92a2ba09449218ccb40ef787c6df2",
+    "size": 14096
+  },
+  "tokenizer.json": {
+    "url": "https://huggingface.co/Xenova/clap-htsat-unfused/resolve/c28f2883575e590e04d3146ff0713c2448d691ba/tokenizer.json",
+    "sha256": "dc239041d98de27ffc3975473a1a23e3db4c937b23c138c38bbc66588bd247e5",
+    "size": 2108774
+  },
+  "audio_model.onnx": {
+    "url": "https://huggingface.co/Xenova/clap-htsat-unfused/resolve/c28f2883575e590e04d3146ff0713c2448d691ba/onnx/audio_model.onnx",
+    "sha256": "a1c2b43c44f71e0fa841a4b86700886c199bf87699ea45632c4d831bc6c88957",
+    "size": 117528416
+  },
+  "text_model_quantized.onnx": {
+    "url": "https://huggingface.co/Xenova/clap-htsat-unfused/resolve/c28f2883575e590e04d3146ff0713c2448d691ba/onnx/text_model_quantized.onnx",
+    "sha256": "1a3df8b197e249816e08415fd040434c44762b2eea7eb7bf8a48a0f0bf3c14e5",
+    "size": 126603263
+  },
+  "ko/config.json": {
+    "url": "https://huggingface.co/eskara1398/opus-mt-tc-big-ko-en-ct2/resolve/0703446d9c0f641d2ed92ad7a8ccfd73638690a7/config.json",
+    "sha256": "72901fbd8abd89fb5cf4a388f26fc681f5c4c58a1e1a88b30b879f107270e7ee",
+    "size": 233
+  },
+  "ko/model.bin": {
+    "url": "https://huggingface.co/eskara1398/opus-mt-tc-big-ko-en-ct2/resolve/0703446d9c0f641d2ed92ad7a8ccfd73638690a7/model.bin",
+    "sha256": "1d4b2e7c4a471edc2d0347ab36b290351a63c9b52fff7036fd683507f60e51b4",
+    "size": 840835143
+  },
+  "ko/source.spm": {
+    "url": "https://huggingface.co/eskara1398/opus-mt-tc-big-ko-en-ct2/resolve/0703446d9c0f641d2ed92ad7a8ccfd73638690a7/source.spm",
+    "sha256": "bcf0b63c9685de766ab3e10571a9a7f4a38eb39da51a4d64462757051d1986c7",
+    "size": 815483
+  },
+  "ko/source_vocabulary.json": {
+    "url": "https://huggingface.co/eskara1398/opus-mt-tc-big-ko-en-ct2/resolve/0703446d9c0f641d2ed92ad7a8ccfd73638690a7/source_vocabulary.json",
+    "sha256": "e9d0300fce8fa7a734a7cede1b0faf9dba3328432652e607d2c8eebdb026e8b1",
+    "size": 777969
+  },
+  "ko/target.spm": {
+    "url": "https://huggingface.co/eskara1398/opus-mt-tc-big-ko-en-ct2/resolve/0703446d9c0f641d2ed92ad7a8ccfd73638690a7/target.spm",
+    "sha256": "7188e2e643ef82257f2d0d5e2592185a42b0e472aff8ee6880331a0bff8904cd",
+    "size": 789870
+  },
+  "ko/target_vocabulary.json": {
+    "url": "https://huggingface.co/eskara1398/opus-mt-tc-big-ko-en-ct2/resolve/0703446d9c0f641d2ed92ad7a8ccfd73638690a7/target_vocabulary.json",
+    "sha256": "a87e56c72f921d1c1fffe747098228bdb7a5cb7b16b86372a34419b1bb275028",
+    "size": 562596
+  }
+}

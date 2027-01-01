@@ -1,0 +1,30 @@
+#views{display:flex;align-items:center;padding:3px;background:#090e12;border-radius:9px;gap:2px}
+#views button,#atlas button{font-size:13px;padding:6px 11px;border:1px solid transparent;background:transparent;color:#a6b8c6}
+#views [aria-pressed=true],#atlas button:hover:not(:disabled){background:#203e3c;color:#97f3d8;border-color:#345c55}
+#atlas{min-height:0;flex:1;display:flex;flex-direction:column;border:1px solid #303c45;border-radius:12px;background:#10161d;overflow:hidden}
+#atlas[hidden],#list[hidden]{display:none}
+#mapbar,#keyMap{display:flex;align-items:center;background:#171e24;gap:5px;padding:7px 10px;flex-wrap:wrap;font-size:12px;color:#bbcad5}
+#mapbar{border-bottom:1px solid #303b43}
+#mapbar button{background:#202a32;border-color:#34414a}
+#mapbar label{display:flex;align-items:center;gap:5px;margin-left:5px;cursor:pointer}
+#mapbar #starMap.pinned{color:#ffcf75}
+#mapbar #scaleMap{margin-left:auto;color:var(--mint);font:13px Consolas;padding-right:5px}
+#mapbar #minusMap,#mapbar #plusMap{font-size:19px;line-height:18px;width:32px;padding:6px 0}
+#plot{position:relative;flex:1;overflow:hidden;background:radial-gradient(ellipse at center,#131f2c,#0a1017 90%);min-height:0}
+#field{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+#hoverDot,#tipMap,#mapNote{pointer-events:none;position:absolute}
+#hoverDot{width:16px;height:16px;border:1.8px solid #fff;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 3px #ffffff22}
+#tipMap{background:#0d151bf7;box-shadow:0 6px 16px #0006;padding:11px 14px;max-width:min(350px,75%);border:1px solid #475966;border-radius:9px;font-size:13px}
+#tipMap small{display:block;line-height:1.65}
+#tipMap strong{display:block;margin:4px 0;overflow-wrap:anywhere}
+#mapNote{top:50%;left:50%;transform:translate(-50%,-50%);font-size:13px;color:#d5e2ee;text-align:center;white-space:nowrap;line-height:1.8;background:#111922ed;padding:12px 18px;border-radius:10px}
+#keyMap{justify-content:center;gap:2px 12px;min-height:34px;border-top:1px solid #28343d}
+#keyMap span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#keyMap i{width:8px;height:8px;border-radius:50%}
+body.mapping #sort{display:none}
+body.mapping #hint{color:#a3b2be}
+@media(max-width:1070px){#mapbar button,#views button{font-size:12px;padding:6px 7px}#keyMap{font-size:11px}#mapbar{gap:3px}nav{gap:6px}#count{font-size:12px}}
+@media(max-height:650px){body.mapping main{padding-top:8px}body.mapping #tools{margin-top:6px}body.mapping nav{margin:5px 0}body.mapping #hint{padding:6px 0}body.mapping #keyMap{padding:3px}body.mapping{grid-template-rows:minmax(0,1fr) 85px}}
+
+#activeMapDot{position:absolute;transform:translate(-50%,-50%);width:19px;height:19px;border:2px solid white;box-shadow:0 0 0 4px #ffffff42,0 0 4px 1px #000;border-radius:50%;pointer-events:none}
+#activeMapDot:before{content:'';position:absolute;inset:4px;border-radius:50%;background:white}
