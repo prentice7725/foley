@@ -75,10 +75,8 @@ def main():
         subprocess.run([sys.executable, "-u", str(APP / file)], check=True)
 
     from scan import scan
-    from catalog import build
 
-    digest = scan()
-    build()
+    digest = scan(force=args.rescan)
     if ai:
         try:
             import onnxruntime, soundfile, numpy, sklearn, soxr, tokenizers, ctranslate2, sentencepiece

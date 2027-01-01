@@ -1,62 +1,83 @@
-"""Scan supported audio, skipping symlinks, junctions and metadata sidecars."""
+"""Fingerprint audio and pack lists without reopening unchanged WAV files."""
 
-from settings import root, base, source, native, home
-from pathlib import Path
-import hashlib, json, os, stat, wave
+import hashlib
+import json
+import os
+import stat
+import wave
+
+from settings import root, base, native, home
 
 FORMATS = {".wav", ".mp3", ".m4a", ".ogg", ".flac", ".aif", ".aiff", ".opus"}
 
 
-def linked(p):
-    return os.path.islink(p) or bool(
-        getattr(os.lstat(p), "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
-    )
+def inventory(directory, prefix=""):
+    with os.scandir(directory) as entries:
+        ordered = sorted(entries, key=lambda e: e.name)
+    for entry in ordered:
+        name = entry.name
+        if ":" in name or "\\" in name or entry.is_symlink():
+            continue
+        info = entry.stat(follow_symlinks=False)
+        if getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            continue
+        if entry.is_dir(follow_symlinks=False):
+            if name not in {"__MACOSX", ".git", ".venv"} and os.path.normcase(
+                entry.path
+            ) != os.path.normcase(native(home)):
+                yield from inventory(entry.path, prefix + name + "\\")
+        elif entry.is_file(follow_symlinks=False) and not name.startswith("._"):
+            # A file can be literally named ".wav", which Path.suffix misses.
+            ext = "." + name.rsplit(".", 1)[-1].lower() if "." in name else ""
+            if ext in FORMATS or ext in {".csv", ".xls", ".xlsx"}:
+                yield prefix + name, info.st_size, info.st_mtime_ns, ext
 
 
-def scan():
+def fingerprint(entries):
+    return hashlib.sha256(json.dumps(entries, separators=(",", ":")).encode())
+
+
+def scan(force=False):
+    entries = list(inventory(native(root)))
+    digest = fingerprint(entries)
+    stamp = base / "inventory.sha256"
+    index = base / "index.json"
+    if (
+        not force
+        and stamp.is_file()
+        and stamp.read_bytes() == digest.digest()
+        and index.is_file()
+        and (base / "catalog.json").is_file()
+    ):
+        digest.update(index.read_bytes())
+        return digest
     items = []
-    digest = hashlib.sha256()
-
-    def fail(e):
-        raise e
-
-    for directory, dirs, files in os.walk(native(root), onerror=fail):
-        dirs[:] = sorted(
-            d
-            for d in dirs
-            if d not in {"__MACOSX", ".git", ".venv"}
-            and not linked(os.path.join(directory, d))
-            and os.path.normcase(os.path.join(directory, d)) != os.path.normcase(native(home))
-        )
-        for name in sorted(files):
-            if name.startswith("._") or Path(name).suffix.lower() not in FORMATS:
-                continue
-            path = os.path.join(directory, name)
-            if linked(path) or not os.path.isfile(path):
-                continue
-            parts = Path(os.path.relpath(path, native(root))).parts
-            if any(":" in p or "\\" in p for p in parts):
-                continue
-            relative = "\\".join(parts)
-            length = channels = rate = 0
-            if name.lower().endswith(".wav"):
-                try:
-                    with wave.open(path) as f:
-                        channels, rate = f.getnchannels(), f.getframerate()
-                        length = round(f.getnframes() / rate, 4)
-                except (wave.Error, EOFError, ValueError, ZeroDivisionError):
-                    pass
-            info = os.stat(path)
-            digest.update(str(info.st_mtime_ns).encode() + b";")
-            items.append([relative, info.st_size, length, channels, rate])
+    for relative, size, _, ext in entries:
+        if ext not in FORMATS:
+            continue
+        length = channels = rate = 0
+        if ext == ".wav":
+            try:
+                path = os.path.join(native(root), *relative.split("\\"))
+                with wave.open(path) as f:
+                    channels, rate = f.getnchannels(), f.getframerate()
+                    length = round(f.getnframes() / rate, 4)
+            except (wave.Error, EOFError, ValueError, ZeroDivisionError):
+                pass
+        items.append([relative, size, length, channels, rate])
     if not items:
         raise SystemExit("No supported audio files. Select another folder.")
     base.mkdir(parents=True, exist_ok=True)
+    from catalog import build
+
+    stamp.unlink(missing_ok=True)
     tmp = base / "index.tmp"
     tmp.write_text(json.dumps(items, separators=(",", ":")), encoding="utf8")
-    tmp.replace(base / "index.json")
+    tmp.replace(index)
+    build()
+    stamp.write_bytes(digest.digest())
     print(f"{len(items):,} audio files", flush=True)
-    digest.update((base / "index.json").read_bytes())
+    digest.update(index.read_bytes())
     return digest
 
 

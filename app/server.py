@@ -14,6 +14,7 @@ def page(ai):
             name=root.name or str(root),
             sep=os.sep,
             ai=ai,
+            importLegacy=(base / "legacy-browser").is_file(),
         )
     ).replace("<", r"\u003c")
     content = (web / "player.html").read_bytes().replace(b"/*CONFIG*/null", config.encode())

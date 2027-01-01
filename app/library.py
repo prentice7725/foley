@@ -120,6 +120,9 @@ class Library:
         ids = []
         vec = []
         ds = []
+        references = base / "references.json"
+        refs = json.loads(references.read_bytes()) if references.is_file() else {}
+        seeds = {}
         loc = {(p, s): i for i, (p, s, *_) in enumerate(rows)}
         db = connect()
         for p, s, d, labels, blob, err in db.execute("select p,size,d,labels,vec,err from sounds"):
@@ -134,6 +137,10 @@ class Library:
                 continue
             tags, details = classify(json.loads(labels))
             self.meta[i] = [tags, details, round(d, 4), True]
+            if refs:
+                key = hashlib.sha256(blob).hexdigest()
+                if key in refs:
+                    seeds[len(ids)] = refs[key]
             ids.append(i)
             vec.append(v)
             ds.append(d)
@@ -146,6 +153,17 @@ class Library:
             self.v[:, :1024] *= np.sqrt(0.68)
             self.v[:, 1024:1088] *= np.sqrt(0.21)
             self.v[:, 1088:] *= np.sqrt(0.11)
+            if seeds:
+                indices = list(seeds)
+                similarity = self.v @ self.v[indices].T
+                for col, j in enumerate(indices):
+                    if self.ds[j] > 0:
+                        ratio = np.abs(np.log((self.ds + 0.08) / (self.ds[j] + 0.08)))
+                        similarity[:, col] -= 0.045 * np.minimum(3, ratio)
+                for k, col in enumerate(similarity.argmax(axis=1)):
+                    if similarity[k, col] >= 0.93:
+                        kind = "청취 기준음" if k in seeds else "기준음 유사"
+                        self.meta[ids[k]].extend([seeds[indices[col]], kind])
             # Remove the library-wide mean so common background features contribute less.
             for part, weight in [
                 (slice(0, 1024), 0.45),

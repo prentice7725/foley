@@ -210,6 +210,21 @@ const $=id=>document.getElementById(id), dict={
 let catalog={}
 const cfg=/*CONFIG*/null
 const storeKey=k=>'foley.'+cfg.library+'.'+k
+// Import once, only for the library migrated from the single-folder edition.
+if(cfg.importLegacy && !localStorage.getItem(storeKey('legacyImported'))){
+ const keys=['foleyUcs','foleyTags','reviewKept','foley']
+ if(keys.some(k=>localStorage.getItem(k)!==null)){
+  for(const key of keys){
+   const raw=localStorage.getItem(key)
+   if(raw===null)continue
+   const favKey=key==='foley', dest=storeKey(favKey?'fav':key)
+   const old=JSON.parse(raw), current=JSON.parse(localStorage.getItem(dest)||(favKey?'[]':'{}'))
+   const merged=favKey?[...new Set([...old,...current])]:{...old,...current}
+   localStorage.setItem(dest,JSON.stringify(merged))
+  }
+  localStorage.setItem(storeKey('legacyImported'),'1')
+ }
+}
 $('folderName').textContent=cfg.name;$('folderName').title=cfg.root
 /*CONTEXT*/
 /*DISCOVERY*/

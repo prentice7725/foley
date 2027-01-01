@@ -45,6 +45,41 @@ class Portable(unittest.TestCase):
             with self.assertRaises(ValueError):
                 source(key)
 
+    def test_cached_inventory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            folder = temp / "library"
+            fixture(folder)
+            (folder / ".wav").write_bytes((folder / "root.wav").read_bytes())
+            home = temp / "cache"
+
+            def scan():
+                subprocess.run(
+                    [
+                        sys.executable,
+                        "-S",
+                        str(REPO / "foley.py"),
+                        str(folder),
+                        "--basic",
+                        "--index-only",
+                    ],
+                    env=dict(os.environ, FOLEY_HOME=str(home)),
+                    check=True,
+                )
+                return next(home.glob("libraries/*/index.json"))
+
+            index = scan()
+            self.assertIn(".wav", [r[0] for r in json.loads(index.read_bytes())])
+            os.utime(index, (1000000000, 1000000000))
+            self.assertEqual(scan().stat().st_mtime, 1000000000)
+            (folder / "tracklist.csv").write_text("root.wav,description")
+            scan()
+            self.assertEqual(
+                json.loads(index.with_name("catalog.json").read_bytes())["root.wav"], "description"
+            )
+            (folder / ".wav").unlink()
+            self.assertEqual(len(json.loads(scan().read_bytes())), 6)
+
     def test_scan(self):
         with tempfile.TemporaryDirectory() as directory:
             temp = Path(directory)
