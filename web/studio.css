@@ -239,3 +239,37 @@ nav button{font-size:13px}
 @media(max-width:830px){#views button .ico{display:none}#views button{font-size:12px}.options{font-size:12px}#count{font-size:12px}.topline{gap:6px}#mapbar label{margin-left:2px}}
 
 .storage div {min-width:0}.storage strong{display:block}
+
+#reviewOpen{height:40px}
+#reviewCount{color:var(--mint);font-variant-numeric:tabular-nums}
+#reviewBox{width:min(956px,96vw);padding:22px 26px}
+.revHead,.revTabs,.revActions{display:flex;align-items:center;gap:8px}
+.revHead{justify-content:space-between}
+.revTabs{margin:14px 0 18px;flex-wrap:wrap}
+.revTabs button,#revClose{background:transparent;color:var(--dim)}
+.revTabs button[aria-pressed=true],#revList button[aria-pressed=true]{background:var(--tint);color:#d0bfff}
+.revGrid{display:grid;grid-template-columns:39% 1fr;gap:24px;height:min(486px,62vh);min-height:390px}
+.revGrid>*{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}
+.revQueue{border-right:1px solid var(--line);padding-right:16px}
+#revList,#revDetail{overflow:auto;scrollbar-gutter:stable}
+#revList button{width:100%;height:auto;display:block;text-align:left;background:transparent;padding:11px 12px}
+#revList button:hover{background:#292933}
+#revList span,#revList small{display:block;overflow:hidden;text-overflow:ellipsis}
+#reviewBox small,#revStatus,#revDetail label{color:var(--dim);font-size:13px}
+#revList small{margin-top:5px}
+#revDetail>*{flex-shrink:0}
+#revName{font-size:18px;overflow-wrap:anywhere}
+#revPath{overflow-wrap:anywhere;max-height:45px;overflow:auto}
+#revAudio{height:40px;width:100%}
+#revWhy,#revCurrent{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+#revWhy{color:#cdbfff;background:#27243a;border-radius:10px;padding:12px}
+#revCompare{align-self:start}
+#reviewBox input{background:#14151a;border:1px solid #383946;border-radius:8px;padding:10px 12px;width:100%}
+#revCode{width:100%;background-color:#2c2d38}
+#revDetail label{margin-top:5px}
+.revActions{justify-content:end;margin-top:auto}
+#revReset{margin-right:auto}
+#revApply{background:#baa5ff;color:#161220;font-weight:700}
+#revStatus{padding-top:15px;line-height:1.5}
+#reviewBox [hidden]{display:none}
+@media(max-width:760px){.revGrid{grid-template-columns:1fr;height:auto;gap:14px}.revQueue{height:180px;border:0;padding:0}.revTabs button,.revActions button{padding:0 8px}}

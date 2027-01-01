@@ -136,7 +136,7 @@
 
 <aside>
 <h1><span class=brand><svg class="ico" aria-hidden="true"><use href="#i-audio-lines"/></svg></span>Foley</h1>
-<section class=shelf><div id=primary></div></section>
+<section class=shelf><div id=primary></div><button id=reviewOpen disabled><svg class=ico aria-hidden=true><use href="#i-scan"/></svg>오분류 검토함<em id=reviewCount>…</em></button></section>
 <section class=sidehead><h3>카테고리</h3><select id=mode aria-label="분류 기준"><option>통합 분류</option><option>파일명 분류</option><option>내 태그</option><option>AI 음향만</option></select></section>
 <div id=cats></div>
 <div class=storage><svg class="ico" aria-hidden="true"><use href="#i-hard-drive"/></svg><div><strong id=folderName class=clip>로컬 보관함</strong><small id=coverage></small><small id=uStats></small></div><i title="로컬 보관함"></i></div>
@@ -159,6 +159,32 @@
 <label class=volume><svg class="ico" aria-hidden="true"><use href="#i-volume-2"/></svg><input id=vol type=range min=0 max=100 value=45 title="음량"></label>
 <div class=actions><button id=edit title="태그 수정" disabled><svg class="ico" aria-hidden="true"><use href="#i-tags"/></svg><span>태그 수정</span></button><button id=copy title="경로 복사" disabled><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>경로 복사</span></button><button id=find disabled><svg class="ico" aria-hidden="true"><use href="#i-audio-waveform"/></svg> 비슷한 소리</button></div>
 </footer>
+<dialog id=reviewBox aria-labelledby=reviewTitle>
+ <div class=revHead><h2 id=reviewTitle>오분류 검토함</h2><button id=revClose aria-label="닫기">✕</button></div>
+ <div class=revTabs>
+  <button data-tab=pending>검토 대기</button><button data-tab=learn>학습 추천</button>
+  <button data-tab=done>검토 완료</button><button data-tab=all>전체</button>
+ </div>
+ <div class=revGrid>
+  <div class=revQueue>
+   <input id=revQuery placeholder="파일명 또는 경로 검색" aria-label="검토함 검색">
+   <div id=revList></div>
+  </div>
+  <section id=revDetail>
+   <strong id=revName></strong><small id=revPath></small>
+   <audio controls preload=none id=revAudio></audio>
+   <div id=revCurrent></div>
+   <div id=revWhy></div>
+   <button id=revCompare>기준음 듣기</button>
+   <label for=revSearch>UCS 분류 선택</label>
+   <input id=revSearch placeholder="분류 검색 · 고양이, cat, ANMLCat">
+   <select id=revCode aria-label="변경할 UCS 분류"></select>
+   <div class=revActions><button id=revReset>검토 취소</button><button id=revKeep>기존 유지</button><button id=revApply>분류 적용</button></div>
+  </section>
+ </div>
+ <div id=revStatus role=status></div>
+</dialog>
+
 <dialog id=editor>
 <h2><svg class="ico" aria-hidden="true"><use href="#i-tags"/></svg> 태그 수정</h2><div id=editing class=clip></div><p id=explain style="white-space:pre-line;font-size:13px"></p>
 <p>쉼표로 구분해 주세요. 수정한 태그는 이 브라우저에 저장되며 AI 분류보다 우선합니다.</p>
@@ -173,6 +199,7 @@ const storeKey=k=>'foley.'+cfg.library+'.'+k
 $('folderName').textContent=cfg.name;$('folderName').title=cfg.root
 /*CONTEXT*/
 /*DISCOVERY*/
+/*REVIEW*/
 const rules=Object.entries(dict).map(([k,v])=>[k,new RegExp('\\b('+v+')\\b','i')])
 let pageStart=0,playing=null,meta,anchor=null,previous=null,rank=new Map(),request=0
 let all=[],view=[],cur=null,cat='전체',limit=100,fav=new Set(JSON.parse(localStorage.getItem(storeKey('fav'))||'[]')),a=new Audio()
@@ -224,9 +251,8 @@ $('edit').onclick=()=>{
 }
 $('reuse').onclick=()=>$('labels').value=savedTags[anchor.p].join(', ')
 $('save').onclick=()=>{
- if($('ucsEdit').value)manualUcs[cur.p]=$('ucsEdit').value
- else delete manualUcs[cur.p]
- localStorage.setItem(storeKey('foleyUcs'),JSON.stringify(manualUcs));refreshUcs()
+ if(!review.edit(cur,$('ucsEdit').value))return
+ refreshUcs()
  let values=[...new Set($('labels').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean))]
  if(values.length&&values.join('|')!==cur.hybrid.join('|'))savedTags[cur.p]=values
  else delete savedTags[cur.p]
@@ -363,6 +389,7 @@ $('back').onclick=()=>{
 $('reset').onclick=()=>{clearSimilar();clearSentence();atlas.reset();setUcs('','');cat='전체';$('q').value='';for(let id of ['pack','duration','sort'])$(id).selectedIndex=0;$('group').checked=true;sidebar();filter()}
 document.onkeydown=e=>{
  if(e.isComposing)return
+ if($('reviewBox').open)return
  if($('editor').open){if(e.key==='Enter'&&e.target===$('labels'))$('save').click();return}
  if(cfg.ai&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();sentenceSearch();return}
  if(e.ctrlKey||e.metaKey||e.altKey)return
@@ -382,7 +409,7 @@ document.onkeydown=e=>{
  else if(e.key==='/')$('q').focus()
  else return
  e.preventDefault()}
-Promise.all(['/index.json','/ai.json','/catalog.json','/ucs.json'].map(u=>fetch(u).then(r=>r.json()))).then(([rows,ai,map,ucs])=>{catalog=map;meta=ai;all=rows.map(make);enrich(all);setupUcs(ucs);
+Promise.all(['/index.json','/ai.json','/catalog.json','/ucs.json'].map(u=>fetch(u).then(r=>r.json()))).then(([rows,ai,map,ucs])=>{catalog=map;meta=ai;all=rows.map(make);enrich(all);setupUcs(ucs);review.init(ucs);
 if(cfg.ai){atlas.init()}else{
  for(const id of ['meaning','queryMode','mapView','find'])$(id).hidden=true
  $('mode').options[3].disabled=true;$('uStats').textContent='기본 모드'

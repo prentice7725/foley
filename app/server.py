@@ -19,6 +19,7 @@ def page(ai):
     for key, name in [
         ("CONTEXT", "context.js"),
         ("DISCOVERY", "discovery.js"),
+        ("REVIEW", "review.js"),
         ("ATLAS", "atlas.js"),
         ("MAPCSS", "atlas.css"),
         ("STUDIO", "studio.css"),
@@ -49,6 +50,12 @@ def serve(port, ai, show_map, open_browser):
     else:
         meta = json.loads(catalog)
         cats = [by_name(p, meta) for p, *_ in rows]
+    hints = {}
+    if ai:
+        from settings import models
+        from review import conflicts
+
+        hints = conflicts(engine.audio, np.load(models / "ucs.npy"), [label(r) for r in ROWS], cats)
     static = {
         "/": page(ai),
         "/Pretendard.woff2": (assets / "Pretendard.woff2").read_bytes(),
@@ -60,6 +67,8 @@ def serve(port, ai, show_map, open_browser):
             {
                 "categories": [label(r) for r in ROWS],
                 "items": cats,
+                "review": hints,
+                "learning": ai,
                 "count": int(engine.valid.sum()) if ai else 0,
             }
         ).encode(),
@@ -119,7 +128,13 @@ class Handler(BaseHTTPRequestHandler):
             and p[9:].isdigit()
             and len(p) < 17
         ):
-            body = json.dumps(library.similar(int(p[9:]), params.get("focus", ["all"])[0])).encode()
+            focus = params.get("focus", ["all"])[0]
+            if focus == "learn":
+                from review import neighbors
+
+                body = json.dumps(neighbors(library, engine, int(p[9:]))).encode()
+            else:
+                body = json.dumps(library.similar(int(p[9:]), focus)).encode()
         else:
             return self.send_error(404)
         self.send_response(200)
