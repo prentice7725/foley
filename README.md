@@ -1,21 +1,36 @@
 # Foley
 
-Foley는 내 컴퓨터에 모아 둔 게임 효과음을 브라우저에서 검색하고 들어 보는 도구입니다. 파일명이 기억나지 않으면 AI 모드에서 “나무 바닥을 천천히 걷는 발소리”처럼 소리를 묘사해 보세요. 소리 지도에서는 비슷한 효과음이 모인 곳을 클릭해 하나씩 들을 수 있습니다.
+Foley는 내 컴퓨터에 모아 둔 게임 효과음을 브라우저에서 검색하고 들어 보는 도구입니다. 파일명이 기억나지 않으면 AI 모드에서 “나무 바닥을 천천히 걷는 발소리”처럼 소리를 묘사해 보세요.
 
-원본 파일은 그대로 두고 사용합니다. 효과음은 직접 준비하세요.
+[설치하고 실행하기](#첫-효과음-재생하기) · [AI 모드 설치하기](#ai-모드-설치하기)
 
-**English** · Foley is a local sound effects browser with a Korean interface. On Windows with Python 3.10 x64, run `python foley.py` and choose your audio folder. For optional CPU-based audio search and the similarity map, run `Setup-AI.cmd`. No cloud API key is required.
+![Foley 목록에서 마법 효과음을 재생하며 태그, 소리의 강약, 형식과 길이를 비교하는 화면](docs/images/library.png)
+
+**소리 지도**는 비슷한 효과음끼리 모아 보여 줍니다. 점 하나가 효과음 하나입니다. 마우스 휠로 확대하고 점을 클릭해 들어 보세요. **마우스 올려 듣기**를 켜면 포인터를 옮기며 여러 소리를 비교할 수 있습니다.
+
+![소리 지도에서 발소리, 금속, 차량 등 비슷한 소리가 모인 위치와 포인터를 올린 효과음의 정보를 보여 주는 화면](docs/images/sound-map.png)
+
+두 화면은 실제 효과음 15,332개를 분석한 예시입니다. 파일명과 폴더명은 공개용으로 바꿨습니다. 저장소에는 음원이 포함되지 않으므로 직접 준비한 폴더를 선택하세요. 원본 파일은 그대로 유지됩니다.
+
+**English** · Foley is a local sound effects browser with a Korean interface. On Windows with Git and Python 3.10 x64, clone the repository with the commands below and choose your audio folder when prompted. For optional CPU-based audio search and the similarity map, run `Setup-AI.cmd`. No cloud API key is required.
 
 ## 첫 효과음 재생하기
 
-Windows에서 Python 3.10 64비트와 Chrome으로 테스트했습니다. 기본 모드는 Python 표준 라이브러리만 사용합니다.
+Git과 Python을 설치하세요. Windows에서 Python 3.10 64비트와 Chrome으로 테스트했습니다. 기본 모드는 Python 표준 라이브러리만 사용합니다.
 
-1. [Foley ZIP](https://github.com/prentice7725/foley/archive/refs/heads/main.zip)을 내려받아 압축을 풉니다.
-2. PowerShell에서 `python --version`으로 Python 버전을 확인합니다.
-3. 압축을 푼 폴더에서 `Start.cmd`를 실행하고 효과음 폴더를 선택합니다.
-4. 브라우저가 열리면 검색창에 파일명 일부를 입력하고 결과에서 듣고 싶은 파일을 클릭합니다.
+PowerShell에서 `git --version`과 `python --version`으로 설치를 확인한 뒤, Foley를 둘 폴더에서 다음 명령을 실행하세요.
+
+```powershell
+git clone https://github.com/prentice7725/foley.git
+cd foley
+.\Start.cmd
+```
+
+폴더 선택 창에서 효과음 폴더를 고르세요. 브라우저가 열리면 검색창에 파일명 일부를 입력하고 결과에서 듣고 싶은 파일을 클릭합니다.
 
 다시 듣고 싶은 파일은 별표를 눌러 즐겨찾기에 추가하세요. Foley를 종료하려면 실행 창에서 `Ctrl+C`를 누르세요. 다음에 `Start.cmd`를 실행하면 마지막 폴더가 열립니다. 다른 폴더를 열려면 Foley를 종료한 뒤 `ChooseFolder.cmd`를 실행하세요.
+
+이미 저장소를 복제했다면 Foley를 종료하고 `foley` 폴더에서 `git pull --ff-only`로 업데이트하세요.
 
 ### 어떤 기능에 AI가 필요한가요?
 
