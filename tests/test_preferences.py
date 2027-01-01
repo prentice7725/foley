@@ -1,11 +1,16 @@
 import json
+import os
+import sqlite3
+import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
-from preferences import Preferences, Conflict, open_library
+from preferences import Preferences, Conflict, Unavailable, open_library
 
 
 class PreferenceTests(unittest.TestCase):
@@ -46,6 +51,78 @@ class PreferenceTests(unittest.TestCase):
                 path, {"review": None, "tags": None}, {"review": {"kept": ""}, "tags": ["two"]}
             )
         self.assertEqual(self.store.read()[0][path], {"favorite": True, "tags": ["one"]})
+
+    def snapshot(self):
+        picks = {"id": {"tags": ["old"], "favorite": True, "ucs": "ANMLCat"}}
+        (self.base / "agent-picks.json").write_text(json.dumps({"picks": picks}))
+        return open_library(self.base, [[self.path, 1]], self.codes, ["id"])
+
+    def test_values_removed_in_browser_are_not_restored(self):
+        store = self.snapshot()
+        store.migrate({}, complete=["tags", "favorite"])
+        expected = {self.path: {"review": {"ucs": "ANMLCat"}}}
+        self.assertEqual(store.read()[0], expected)
+        self.assertEqual(self.snapshot().read()[0], expected)
+        # A different browser profile may still hold the value.
+        store.migrate({self.path: {"tags": ["other"]}}, complete=["tags"])
+        self.assertEqual(store.read()[0][self.path]["tags"], ["other"])
+
+    def test_missing_browser_record_keeps_snapshot(self):
+        store = self.snapshot()
+        before = store.read()[0]
+        store.migrate({})
+        self.assertEqual(store.read()[0], before)
+        store.write(self.path, {"tags": ["old"]}, {"tags": ["mine"]})
+        store.migrate({}, complete=["tags"])
+        self.assertEqual(store.read()[0][self.path]["tags"], ["mine"])
+        for complete in ("tags", ["path"], [[]], {}):
+            with self.assertRaises((ValueError, TypeError)):
+                store.migrate({}, complete=complete)
+
+    def test_broken_unicode_is_rejected(self):
+        with self.assertRaises(ValueError):
+            self.store.write(self.path, {"tags": None}, {"tags": ["\ud83d"]})
+        self.assertEqual(self.store.read()[0], {})
+        self.store.write(self.path, {"tags": None}, {"tags": ["\U0001f600"]})
+        self.assertEqual(self.store.read()[0][self.path]["tags"], ["\U0001f600"])
+
+    def test_damaged_db_is_reported_and_preserved(self):
+        file = self.base / "preferences.sqlite"
+        file.write_bytes(b"garbage" * 1000)
+        with self.assertRaisesRegex(Unavailable, "damaged.*preferences.sqlite"):
+            Preferences(self.base, [self.path], self.codes)
+        self.assertEqual(file.read_bytes(), b"garbage" * 1000)
+
+    def test_locked_db_is_not_reported_as_damaged(self):
+        error = sqlite3.OperationalError("database is locked")
+        with patch.object(Preferences, "connect", side_effect=error):
+            with self.assertRaisesRegex(Unavailable, "Cannot open"):
+                Preferences(self.base, [self.path], self.codes)
+
+    def test_cli_outputs_broken_unicode_as_json(self):
+        """A record saved by the previous version must stay readable and removable."""
+        repo = Path(__file__).resolve().parents[1]
+        folder = self.base / "audio"
+        folder.mkdir()
+        (folder / "a.mp3").write_bytes(b"x")
+        env = dict(os.environ, FOLEY_HOME=str(self.base / "home"))
+
+        def run(script, *args):
+            return subprocess.run(
+                [sys.executable, str(repo / script), *args], env=env, capture_output=True
+            )
+
+        run("foley.py", str(folder), "--basic", "--index-only").check_returncode()
+        index = next((self.base / "home").glob("libraries/*/index.json"))
+        store = Preferences(index.parent, ["a.mp3"], self.codes)
+        store.write("a.mp3", {"tags": None}, {"tags": ["x"]})
+        with closing(store.connect()) as db, db:
+            db.execute("UPDATE edits SET value=?", (json.dumps(["\ud83d"]),))
+        result = run("sfx.py", "--folder", str(folder), "search")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["results"][0]["tags"], ["\ud83d"])
+        store.write("a.mp3", {"tags": ["\ud83d"]}, {"tags": None})
+        self.assertEqual(store.read()[0], {})
 
     def test_damaged_snapshot_does_not_block_db(self):
         old = self.base / "agent-picks.json"

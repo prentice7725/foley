@@ -119,12 +119,12 @@ class Handler(BaseHTTPRequestHandler):
             if data["library"] != library_id:
                 return self.send_error(409)
             if self.path == "/preferences/load":
-                preferences.migrate(data.get("entries", {}))
+                preferences.migrate(data.get("entries", {}), complete=data.get("complete", []))
                 result = preferences.read()[0]
             else:
                 preferences.write(data["path"], data["before"], data["changes"])
                 result = {"saved": True}
-            body = json.dumps(result, ensure_ascii=False).encode()
+            body = json.dumps(result).encode()
         except Conflict:
             return self.send_error(409)
         except (ValueError, TypeError, KeyError, RecursionError):

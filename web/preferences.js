@@ -5,6 +5,7 @@ const preferences=(()=>{
  const manualUcs=Object.create(null)
  const fav=new Set()
  const pending=new Set()
+ const wellFormed=t=>!/\p{Surrogate}/u.test(t)
  function previous(categories){
   const entries=Object.create(null)
   const codes=new Set(categories.map(row=>row[0]))
@@ -25,13 +26,20 @@ const preferences=(()=>{
    for(const [p,value] of Object.entries(ucs||{}))if(codes.has(value))item(p).review={ucs:value}
    for(const [p,value] of Object.entries(tags||{})){
     if(Array.isArray(value)&&value.length&&value.length<=150&&
-       value.every(t=>typeof t==='string'&&t.length&&t.length<=150))item(p).tags=value
+       value.every(t=>typeof t==='string'&&t.length&&t.length<=150&&wellFormed(t)))item(p).tags=value
    }
    if(Array.isArray(favorites))for(const p of favorites)if(typeof p==='string')item(p).favorite=true
   }
   if(legacy)collect(read('foleyUcs'),read('foleyTags'),read('reviewKept'),read('foley'))
-  collect(...['foleyUcs','foleyTags','reviewKept','fav'].map(k=>read(scoped(k))))
-  return entries
+  const [ucs,tags,kept,favorites]=['foleyUcs','foleyTags','reviewKept','fav'].map(k=>read(scoped(k)))
+  collect(ucs,tags,kept,favorites)
+  // Only a readable record can show that an older snapshot value was removed.
+  const record=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
+  const complete=[]
+  if(record(ucs))complete.push('review')
+  if(record(tags))complete.push('tags')
+  if(Array.isArray(favorites))complete.push('favorite')
+  return {entries,complete}
  }
  async function request(action,body){
   const response=await fetch('/preferences/'+action,{
@@ -54,8 +62,7 @@ const preferences=(()=>{
   }
  }
  async function load(categories){
-  const entries=previous(categories)
-  const data=await request('load',{entries})
+  const data=await request('load',previous(categories))
   for(const [path,fields] of Object.entries(data))apply(path,fields)
  }
  function current(path){
@@ -67,6 +74,10 @@ const preferences=(()=>{
  }
  async function save(path,fields){
   if(pending.has(path))return false
+  if(fields.tags?.some(t=>!wellFormed(t))){
+   alert('저장하지 못했습니다. 태그에 깨진 문자가 있습니다. 해당 문자를 지우고 다시 입력하세요.')
+   return false
+  }
   const state=current(path),before={},changes={}
   for(const [key,value] of Object.entries(fields)){
    if(JSON.stringify(value)===JSON.stringify(state[key]))continue
