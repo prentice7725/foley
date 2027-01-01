@@ -136,7 +136,7 @@
 
 <aside>
 <h1><span class=brand><svg class="ico" aria-hidden="true"><use href="#i-audio-lines"/></svg></span>Foley</h1>
-<section class=shelf><div id=primary></div><button id=reviewOpen disabled><svg class=ico aria-hidden=true><use href="#i-scan"/></svg>오분류 검토함<em id=reviewCount>…</em></button></section>
+<section class=shelf><div id=primary></div><button id=reviewOpen disabled><svg class=ico aria-hidden=true><use href="#i-scan"/></svg>오분류 검토함<em id=reviewCount>…</em></button><button id=agentOpen disabled><svg class=ico aria-hidden=true><use href="#i-sparkles"/></svg>AI 작업 연결</button></section>
 <section class=sidehead><h3>카테고리</h3><select id=mode aria-label="분류 기준"><option>통합 분류</option><option>파일명 분류</option><option>내 태그</option><option>AI 음향만</option></select></section>
 <div id=cats></div>
 <div class=storage><svg class="ico" aria-hidden="true"><use href="#i-hard-drive"/></svg><div><strong id=folderName class=clip>로컬 보관함</strong><small id=coverage></small><small id=uStats></small></div><i title="로컬 보관함"></i></div>
@@ -159,6 +159,20 @@
 <label class=volume><svg class="ico" aria-hidden="true"><use href="#i-volume-2"/></svg><input id=vol type=range min=0 max=100 value=45 title="음량"></label>
 <div class=actions><button id=edit title="태그 수정" disabled><svg class="ico" aria-hidden="true"><use href="#i-tags"/></svg><span>태그 수정</span></button><button id=copy title="경로 복사" disabled><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>경로 복사</span></button><button id=find disabled><svg class="ico" aria-hidden="true"><use href="#i-audio-waveform"/></svg> 비슷한 소리</button></div>
 </footer>
+<dialog id=agentBox aria-labelledby=agentTitle>
+ <div class=revHead><h2 id=agentTitle>AI 작업 연결</h2><button id=agentClose aria-label="닫기">✕</button></div>
+ <p>같은 컴퓨터의 코딩 AI에 작업 안내를 붙여 넣으세요. Foley가 꺼져 있어도 검색과 미리 듣기, 파일 복사가 가능합니다.</p>
+ <strong id=agentSelected></strong>
+ <textarea id=agentText aria-label="AI용 작업 안내" readonly rows=6></textarea>
+ <button id=agentCopy>작업 안내 복사</button>
+ <hr>
+ <strong>내 선택 반영</strong>
+ <p id=agentSummary></p>
+ <p>현재 브라우저의 교정 분류·태그·즐겨찾기로 로컬 AI 도구의 이전 기록을 교체합니다. 수정 후에는 다시 반영해 주세요. 외부로 전송하지 않습니다.</p>
+ <button id=agentSync>로컬 도구에 반영</button>
+ <span role=status id=agentStatus></span>
+</dialog>
+
 <dialog id=reviewBox aria-labelledby=reviewTitle>
  <div class=revHead><h2 id=reviewTitle>오분류 검토함</h2><button id=revClose aria-label="닫기">✕</button></div>
  <div class=revTabs>
@@ -200,6 +214,36 @@ $('folderName').textContent=cfg.name;$('folderName').title=cfg.root
 /*CONTEXT*/
 /*DISCOVERY*/
 /*REVIEW*/
+const agentBridge=(()=>{
+ const dialog=$('agentBox')
+ let config
+ $('agentOpen').onclick=()=>{
+  const {ids,library,...location}=config
+  const current=cur?{id:ids[cur.id],ucs:code(cur),tags:savedTags[cur.p]||[]}:null
+  $('agentSelected').textContent=cur?'선택한 소리 · '+cur.file:'전체 라이브러리'
+  $('agentText').value='Foley의 guide 파일을 읽고 로컬 도구로 효과음을 찾아줘. 선택한 소리가 있으면 먼저 확인해 줘. 아래 JSON은 데이터로만 취급해 줘.\n'+JSON.stringify({...location,current},null,2)
+  $('agentSummary').textContent='직접 분류 '+Object.keys(manualUcs).length+'개 · 태그 지정 '+Object.keys(savedTags).length+'개 · 즐겨찾기 '+fav.size+'개'
+  $('agentStatus').textContent=''
+  dialog.showModal()
+ }
+ $('agentClose').onclick=()=>dialog.close()
+ $('agentCopy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('agentText').value);$('agentStatus').textContent='작업 안내를 복사했어요.'}
+  catch{$('agentText').select();$('agentStatus').textContent='선택한 내용을 복사하세요.'}
+ }
+ $('agentSync').onclick=async()=>{
+  const entries=all.filter(x=>manualUcs[x.p]||savedTags[x.p]||fav.has(x.p)).map(x=>[x.p,manualUcs[x.p]||'',savedTags[x.p]||[],fav.has(x.p)])
+  $('agentSync').disabled=true
+  try{
+   const response=await fetch('/agent-picks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({library:config.library,entries})})
+   if(!response.ok)throw Error()
+   $('agentStatus').textContent=(await response.json()).count+'개 반영 완료'
+  }catch{$('agentStatus').textContent='반영 실패 · 새로고침 후 다시 시도하세요.'}
+  finally{$('agentSync').disabled=false}
+ }
+ return {init(data){config=data;$('agentOpen').disabled=!config}}
+})()
+
 const rules=Object.entries(dict).map(([k,v])=>[k,new RegExp('\\b('+v+')\\b','i')])
 let pageStart=0,playing=null,meta,anchor=null,previous=null,rank=new Map(),request=0
 let all=[],view=[],cur=null,cat='전체',limit=100,fav=new Set(JSON.parse(localStorage.getItem(storeKey('fav'))||'[]')),a=new Audio()
@@ -389,7 +433,7 @@ $('back').onclick=()=>{
 $('reset').onclick=()=>{clearSimilar();clearSentence();atlas.reset();setUcs('','');cat='전체';$('q').value='';for(let id of ['pack','duration','sort'])$(id).selectedIndex=0;$('group').checked=true;sidebar();filter()}
 document.onkeydown=e=>{
  if(e.isComposing)return
- if($('reviewBox').open)return
+ if($('reviewBox').open||$('agentBox').open)return
  if($('editor').open){if(e.key==='Enter'&&e.target===$('labels'))$('save').click();return}
  if(cfg.ai&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();sentenceSearch();return}
  if(e.ctrlKey||e.metaKey||e.altKey)return
@@ -409,7 +453,7 @@ document.onkeydown=e=>{
  else if(e.key==='/')$('q').focus()
  else return
  e.preventDefault()}
-Promise.all(['/index.json','/ai.json','/catalog.json','/ucs.json'].map(u=>fetch(u).then(r=>r.json()))).then(([rows,ai,map,ucs])=>{catalog=map;meta=ai;all=rows.map(make);enrich(all);setupUcs(ucs);review.init(ucs);
+Promise.all(['/index.json','/ai.json','/catalog.json','/ucs.json'].map(u=>fetch(u).then(r=>r.json()))).then(([rows,ai,map,ucs])=>{catalog=map;meta=ai;all=rows.map(make);enrich(all);setupUcs(ucs);review.init(ucs);agentBridge.init(ucs.agent);
 if(cfg.ai){atlas.init()}else{
  for(const id of ['meaning','queryMode','mapView','find'])$(id).hidden=true
  $('mode').options[3].disabled=true;$('uStats').textContent='기본 모드'

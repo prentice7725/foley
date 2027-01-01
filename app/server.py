@@ -1,3 +1,4 @@
+from sfx import agent_config, share
 import json, os, sys, webbrowser, struct, subprocess, shutil, mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
@@ -69,6 +70,7 @@ def serve(port, ai, show_map, open_browser):
                 "items": cats,
                 "review": hints,
                 "learning": ai,
+                "agent": agent_config(root, rows, base),
                 "count": int(engine.valid.sum()) if ai else 0,
             }
         ).encode(),
@@ -87,6 +89,9 @@ def serve(port, ai, show_map, open_browser):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        share(self, url, root, base, rows, [label(r) for r in ROWS])
+
     def do_GET(self):
         if self.headers.get("Host") != url.split("/")[2]:
             return self.send_error(403)

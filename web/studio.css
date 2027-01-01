@@ -273,3 +273,9 @@ nav button{font-size:13px}
 #revStatus{padding-top:15px;line-height:1.5}
 #reviewBox [hidden]{display:none}
 @media(max-width:760px){.revGrid{grid-template-columns:1fr;height:auto;gap:14px}.revQueue{height:180px;border:0;padding:0}.revTabs button,.revActions button{padding:0 8px}}
+
+#agentOpen{height:40px}
+#agentSelected{display:block;overflow-wrap:anywhere}
+#agentText{display:block;width:100%;background:#131419;color:var(--text);font:13px/1.55 monospace;border:1px solid #383946;border-radius:8px;margin:12px 0;padding:12px;resize:vertical}
+#agentCopy{background:var(--mint);color:#191326;font-weight:700}
+#agentStatus{font-size:13px;color:var(--mint);margin-left:8px}

@@ -25,3 +25,5 @@
 !/web/*.css
 !/web/*.js
 !/web/player.html
+!/sfx.py
+!/AI_GUIDE.md
