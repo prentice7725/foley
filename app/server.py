@@ -32,6 +32,7 @@ def page(ai):
         ("REVIEW", "review.js"),
         ("PREFERENCES", "preferences.js"),
         ("ATLAS", "atlas.js"),
+        ("WAVE", "wave.js"),
         ("MAPCSS", "atlas.css"),
         ("STUDIO", "studio.css"),
     ]:

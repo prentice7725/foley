@@ -1,5 +1,5 @@
 @font-face{font-family:Pretendard;src:url(/Pretendard.woff2) format('woff2');font-weight:100 900;font-display:swap}
-:root{color-scheme:dark;--base:#111216;--panel:#18191f;--layer:#202128;--line:#2a2b34;--text:#f0f0f6;--dim:#a3a5b4;--faint:#898c9e;--mint:#b9a5ff;--purple:#a492fc;--tint:#2c2741;--pad:clamp(18px,2.4vw,44px);--rail:clamp(214px,18vw,275px);--head:80px;--bar:90px}
+:root{color-scheme:dark;--base:#111216;--panel:#18191f;--layer:#202128;--line:#2a2b34;--text:#f0f0f6;--dim:#a3a5b4;--faint:#898c9e;--mint:#b9a5ff;--purple:#a492fc;--tint:#2c2741;--pad:clamp(18px,2.4vw,44px);--rail:clamp(214px,18vw,275px);--head:80px;--bar:146px}
 *{box-sizing:border-box;scrollbar-color:#3a3b48 transparent;scrollbar-width:thin}
 [hidden]{display:none!important}
 body,body.mapping{margin:0;font:14px/1.4 Pretendard,"Malgun Gothic",sans-serif;color:var(--text);background:var(--base);letter-spacing:-.012em;display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--bar);height:100dvh;min-width:740px;min-height:540px;font-variant-numeric:tabular-nums}
@@ -117,7 +117,12 @@ h2{font-size:25px;letter-spacing:-.04em;font-weight:700}
 #hint,body.mapping #hint{gap:22px;color:#9596a9;padding:0 var(--pad);height:46px;font-size:12px;flex:none}
 #hint span{gap:6px;white-space:nowrap}
 kbd{display:inline-flex;align-items:center;justify-content:center;padding:0 6px;height:21px;min-width:22px;font:530 11px Pretendard,sans-serif;border:1px solid #393946;border-radius:5px;background:#22232b;color:#b6b7c9}
-footer{grid-column:1/-1;background:#1a1b22;border-top:1px solid #343440;display:flex;align-items:center;padding:0 var(--pad);gap:22px}
+footer{grid-column:1/-1;background:#1a1b22;border-top:1px solid #343440;display:flex;flex-direction:column;padding:8px var(--pad) 0;min-width:0}
+#wave{position:relative;flex:0 0 38%;min-height:0;border-radius:7px;background:#14151b;overflow:hidden}
+#waveform{display:block;width:100%;height:100%;cursor:pointer;touch-action:none}
+#waveform:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+#waveNote{position:absolute;inset:0;display:grid;place-items:center;color:#9a9cad;font-size:12px;pointer-events:none}
+#controls{flex:1;min-height:0;display:flex;align-items:center;gap:22px}
 .transport{gap:7px}
 .transport button{background:transparent;width:34px;height:34px;padding:0;color:#c7c8d4}
 #play{border-radius:50%;background:#b7a2ff;color:#1a122e;width:47px;height:47px}
@@ -127,10 +132,11 @@ footer{grid-column:1/-1;background:#1a1b22;border-top:1px solid #343440;display:
 #title{font-size:15px;font-weight:630}
 #details small{display:block;margin-top:4px}
 #aiDetail:not(:empty)+#info{display:none}
-#meter{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
-progress{appearance:none;width:100%;height:4px;border:0;overflow:hidden;border-radius:4px}
-progress::-webkit-progress-bar{background:#414250}
-progress::-webkit-progress-value{background:#b7a4ff}
+#meter{flex:none;display:flex;align-items:center;gap:12px}
+#selection{color:#cbbaff;white-space:nowrap}
+#loopWave{background:transparent;width:34px;height:34px;padding:0;color:#9698aa}
+#loopWave:hover{color:#dcdde8}
+#loopWave[aria-pressed=true]{background:#342d4c;color:#cbbaff}
 #time{min-width:33px;color:#babac9}
 .volume{gap:9px;color:#bdbecc}
 #vol{appearance:none;height:4px;width:84px;margin:0;background:linear-gradient(90deg,#c8baff var(--level,45%),#474856 var(--level,45%));border-radius:5px;cursor:pointer}
@@ -164,11 +170,11 @@ nav button{font-size:13px}
  .actions button{padding:0 10px}
  .volume{gap:6px}
  #vol{width:65px}
- footer{gap:13px}
+ #controls{gap:13px}
  #hint,body.mapping #hint{gap:14px}
 }
 @media(max-width:960px){
- :root{--rail:173px;--pad:13px;--head:66px;--bar:76px}
+ :root{--rail:173px;--pad:13px;--head:66px;--bar:128px}
  h1{padding-left:16px}
  .sidehead,.storage{padding-inline:13px}
  aside button{padding:0 8px;gap:7px}
@@ -182,8 +188,7 @@ nav button{font-size:13px}
  #meaning{padding:0 10px}
  .cols{grid-template-columns:30px minmax(0,1fr) 21% 43px 51px}
  .tagcol{display:none!important}
- #meter{flex:none}
- #meter progress,#hint span:nth-child(5),#hint span:nth-child(4),#reset .ico{display:none}
+ #hint span:nth-child(5),#hint span:nth-child(4),#reset .ico{display:none}
  #vol{width:48px}
  #atlas button{padding:5px 7px;font-size:12px}
  #mapbar{gap:4px}
@@ -195,7 +200,7 @@ nav button{font-size:13px}
  .actions{gap:4px}
 }
 @media(max-height:760px){
- :root{--head:64px;--bar:74px}
+ :root{--head:64px;--bar:120px}
  .topline{margin:10px 0}
  .options{margin:5px 0}
  #hint,body.mapping #hint{height:34px;padding-block:0}
@@ -225,7 +230,6 @@ nav button{font-size:13px}
 .row small{font-weight:440}
 #primary button{gap:9px}
 #primary em{font-size:11.5px}
-#meter progress{min-width:0}
 @media(max-width:1020px){
  .options{gap:8px}
  #views button{padding-inline:8px}

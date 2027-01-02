@@ -118,6 +118,10 @@ class RegressionTests(unittest.TestCase):
                     httpd.shutdown()
                     thread.join()
 
+    def test_page_assets(self):
+        with patch.object(server, "version", "v", create=True):
+            self.assertNotRegex(server.page(True), rb"/\*[A-Z]+\*/")
+
     def test_port_conflict(self):
         with server.Server(("127.0.0.1", 0), server.Handler) as first:
             with self.assertRaises(OSError):

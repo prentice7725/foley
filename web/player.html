@@ -132,6 +132,11 @@
   <path d="M7 16h10" />
   <path d="M8 12h.01" />
   <rect width="20" height="16" x="2" y="4" rx="2" />
+</symbol><symbol id="i-repeat" viewBox="0 0 24 24">
+  <path d="m17 2 4 4-4 4" />
+  <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+  <path d="m7 22-4-4 4-4" />
+  <path d="M21 13v1a4 4 0 0 1-4 4H3" />
 </symbol></svg>
 
 <aside>
@@ -153,11 +158,14 @@
 <div id=plot><canvas id=field aria-label="음향 유사도 지도"></canvas><div id=activeMapDot hidden></div><div id=hoverDot hidden></div><div id=tipMap hidden></div><div id=mapNote hidden></div></div>
 <div id=keyMap></div></section><div class="cols listHead"><span></span><span>사운드</span><span class=tagcol>태그</span><span class=profile title="분석 구간의 상대 강약">강약</span><span class=format>형식</span><span>길이</span></div><div id=list></div></section><div id=hint>↑ ↓ 이동하며 듣기　　 Space 재생 / 정지　　 F 즐겨찾기　　 / 검색　　 ·　 S 유사음　 A 기준음　 ·　 태그 수정에서 분류 근거 확인</div></main>
 <footer>
+<div id=wave><canvas id=waveform tabindex=0 role=slider aria-label="재생 위치" aria-valuemin=0 title="클릭해서 이동 · 드래그해서 구간 선택 · Esc로 선택 해제"></canvas><div id=waveNote>소리를 선택하면 파형이 나타납니다</div></div>
+<div id=controls>
 <div class=transport><button id=prev aria-label="이전 소리"><svg class="ico" aria-hidden="true"><use href="#i-skip-back"/></svg></button><button id=play aria-label="재생 또는 일시 정지"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button><button id=next aria-label="다음 소리"><svg class="ico" aria-hidden="true"><use href="#i-skip-forward"/></svg></button></div>
 <div id=details class=clip><div id=title class=clip>소리를 선택하세요</div><small class=clip id=aiDetail></small><small class=clip id=info>목록을 클릭하면 바로 재생합니다</small></div>
-<div id=meter><progress id=elapsed value=0 max=1></progress><small id=time>0:00</small></div>
+<div id=meter><small id=selection hidden></small><small id=time>0:00</small><button id=loopWave aria-pressed=false aria-label="반복 재생" title="반복 재생 (L)"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg></button></div>
 <label class=volume><svg class="ico" aria-hidden="true"><use href="#i-volume-2"/></svg><input id=vol type=range min=0 max=100 value=45 title="음량"></label>
 <div class=actions><button id=edit title="태그 수정" disabled><svg class="ico" aria-hidden="true"><use href="#i-tags"/></svg><span>태그 수정</span></button><button id=copy title="경로 복사" disabled><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>경로 복사</span></button><button id=find disabled><svg class="ico" aria-hidden="true"><use href="#i-audio-waveform"/></svg> 비슷한 소리</button></div>
+</div>
 </footer>
 <dialog id=agentBox aria-labelledby=agentTitle>
  <div class=revHead><h2 id=agentTitle>AI 작업 연결</h2><button id=agentClose aria-label="닫기">✕</button></div>
@@ -214,8 +222,8 @@ function indexedUrl(path){
  u.searchParams.set('library',cfg.library)
  return u.href
 }
-async function indexFetch(path){
- const response=await fetch(indexedUrl(path))
+async function indexFetch(path,options){
+ const response=await fetch(indexedUrl(path),options)
  if(response.status===409){
   $('count').textContent='목록이 바뀌었습니다. 새로고침해 주세요.'
   throw Error('Library index changed')
@@ -253,7 +261,7 @@ let all=[],view=[],cur=null,cat='전체',limit=100,a=new Audio()
 a.volume=.45
 const glyph=name=>'<svg class="ico" aria-hidden="true"><use href="#i-'+name+'"/></svg>'
 function hints(on){
- const items=on?[['클릭','재생'],['휠','확대·축소'],['드래그','이동'],['F','즐겨찾기'],['S','유사음'],['M','목록']]:[['↑ ↓','이동하며 듣기'],['Space','재생·정지'],['F','즐겨찾기'],['S','유사음'],['A','기준음'],['M','지도']]
+ const items=on?[['클릭','재생'],['휠','확대·축소'],['드래그','이동'],['F','즐겨찾기'],['S','유사음'],['L','반복'],['M','목록']]:[['↑ ↓','이동하며 듣기'],['Space','재생·정지'],['F','즐겨찾기'],['S','유사음'],['L','반복'],['A','기준음'],['M','지도']]
  $('hint').innerHTML=items.map(([k,s])=>'<span><kbd>'+k+'</kbd>'+s+'</span>').join('')
 }
 hints(false)
@@ -266,6 +274,7 @@ function bars(x){
  }).join('')+'</svg>'
 }
 /*ATLAS*/
+/*WAVE*/
 function make([p,s,d,c,h],id){
  let parts=p.split('\\'),file=parts.pop(),pack=parts[0]||'루트 폴더',name=file.replace(/\.[^.]+$/,''),ext=file.split('.').pop().toUpperCase()
  let words=[...parts.slice(1),name].join(' ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_\d-]/g,' ')
@@ -406,7 +415,7 @@ function listen(i){
 }
 function playFile(x){
  playing=x;$('compare').textContent=anchor===x?'▶ 기준음 재생 중':'▶ 기준음 A'
- a.src=indexedUrl('/play/'+x.id);a.play().catch(e=>{if(e.name!=='AbortError')$('info').textContent='재생 실패 · 새로고침 후 파일 경로와 코덱을 확인하세요'})
+ a.src=indexedUrl('/play/'+x.id);wave.load(x);a.play().catch(e=>{if(e.name!=='AbortError')$('info').textContent='재생 실패 · 새로고침 후 파일 경로와 코덱을 확인하세요'})
 }
 function copyLabel(ok){$('copy').innerHTML=glyph(ok?'check':'copy')+'<span>'+(ok?'복사 완료':'경로 복사')+'</span>'}
 $('clearQ').onclick=()=>{$('q').value='';clearSentence();filter();$('q').focus()}
@@ -415,11 +424,6 @@ $('next').onclick=()=>listen(Math.min(view.length-1,view.indexOf(cur)+1))
 function transport(running){$('play').innerHTML=glyph(running?'pause':'play');document.body.classList.toggle('playing',running)}
 a.onended=()=>{$('compare').textContent='▶ 기준음 A';transport(false)}
 a.onplay=()=>transport(true);a.onpause=()=>transport(false)
-a.ontimeupdate=()=>{
- let t=a.currentTime
- $('time').textContent=playing?.d&&playing.d<10?t.toFixed(2)+' s':Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
- $('elapsed').value=Math.min(1,t/(isFinite(a.duration)&&a.duration?a.duration:playing?.d||1))
-}
 $('play').onclick=()=>!cur?listen(0):playing!==cur||a.ended?playFile(cur):!a.paused?a.pause():a.play()
 $('copy').onclick=async()=>{if(cur){await navigator.clipboard.writeText(cfg.root+cur.p.split('\\').join(cfg.sep));copyLabel(true)}}
 $('q').oninput=()=>{clearSentence();filterSoon()};for(let id of ['pack','duration','group','sort'])$(id).onchange=filter
@@ -462,7 +466,7 @@ async function findMatches(x,keep=false){
  sidebar();filter()
  }catch(e){$('info').textContent='유사음 검색 실패 · 서버를 확인하세요'}
 }
-$('compare').onclick=()=>{if(anchor){playFile(anchor);$('time').textContent='A'}}
+$('compare').onclick=()=>{if(anchor)playFile(anchor)}
 $('back').onclick=()=>{
  let old=previous;clearSimilar()
  cat=old.cat;setUcs(old.main,old.sub);restoreSentence(old.semantic);controls.forEach((id,i)=>$(id).value=old.values[i]);$('group').checked=old.group
@@ -475,6 +479,7 @@ document.onkeydown=e=>{
  if($('editor').open){if(e.key==='Enter'&&e.target===$('labels'))$('save').click();return}
  if(cfg.ai&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();sentenceSearch();return}
  if(e.ctrlKey||e.metaKey||e.altKey)return
+ if(e.key==='Escape'&&wave.selected()&&e.target!==$('q')){wave.clear();return}
  if(e.key==='Escape'&&semantic){clearSentence();$('q').value='';filter();return}
  if(e.key==='Escape'&&anchor&&e.target!==$('q'))return $('back').click()
  if(e.key==='Escape')return document.activeElement.blur()
@@ -486,6 +491,8 @@ document.onkeydown=e=>{
  if(e.key==='ArrowDown'||e.key==='Enter'){document.activeElement.blur();listen(e.key==='Enter'?0:i+1)}
  else if(e.key==='ArrowUp')listen(Math.max(0,i-1))
  else if(e.key===' ')$('play').click()
+ else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&e.target.type!=='range')wave.nudge(e.key==='ArrowLeft'?-1:1)
+ else if(e.key.toLowerCase()==='l')wave.toggleLoop()
  else if(e.key.toLowerCase()==='f'&&cur)toggle(cur)
  else if(e.key.toLowerCase()==='s')$('find').click()
  else if(e.key.toLowerCase()==='a'&&anchor)$('compare').click()
@@ -497,7 +504,7 @@ if(cfg.ai){atlas.init()}else{
  for(const id of ['meaning','queryMode','mapView','find'])$(id).hidden=true
  $('mode').options[3].disabled=true;$('uStats').textContent='기본 모드'
  $('q').placeholder='파일명 또는 태그 검색'
- $('hint').innerHTML='<span>↑ ↓ 이동하며 듣기</span><span>Space 재생·정지</span><span>F 즐겨찾기</span><span>/ 검색</span>'
+ $('hint').innerHTML='<span>↑ ↓ 이동하며 듣기</span><span>Space 재생·정지</span><span>F 즐겨찾기</span><span>L 반복</span><span>/ 검색</span>'
 }
 $('coverage').textContent='AI 분석  '+all.filter(x=>x.ok).length.toLocaleString()+' / '+all.length.toLocaleString();for(let p of new Set(all.map(x=>x.pack)))$('pack').add(new Option(p,p));sidebar();filter()}).catch(e=>{$('count').textContent='목록이나 로컬 DB를 열지 못했습니다. 서버를 확인하고 새로고침하세요.';console.error(e)})
 </script></html>
