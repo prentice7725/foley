@@ -35,3 +35,6 @@
 !/skills/foley/agents/openai.yaml
 !/skills/foley/scripts/
 !/skills/foley/scripts/run.py
+!/.github/
+!/.github/workflows/
+!/.github/workflows/test.yml
