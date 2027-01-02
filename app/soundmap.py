@@ -1,13 +1,13 @@
-from settings import base, assets, models, source, root
-
 """Generate the interactive map from the existing audio indexes. No source decoding."""
-import os, sys, json, hashlib
-from pathlib import Path
+
+import os, json, hashlib
 
 os.environ["OMP_NUM_THREADS"] = "6"
 os.environ["OPENBLAS_NUM_THREADS"] = "4"
-from ucs import vecs, np
+import numpy as np
 from library import Library
+from settings import base
+from ucs import vecs
 
 
 def build():
@@ -26,7 +26,6 @@ def build():
             print("Map is up to date")
             return
     from sklearn.manifold import TSNE
-    from sklearn.decomposition import PCA
     from scipy.spatial import cKDTree
 
     print(len(ids), "sounds", flush=True)

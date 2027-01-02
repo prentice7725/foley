@@ -61,7 +61,7 @@ class Agent(unittest.TestCase):
 
     def test_compare(self):
         try:
-            import soxr, soundfile
+            import soxr, soundfile  # noqa: F401
         except ImportError:
             self.skipTest("Requires AI audio dependencies")
         with tempfile.TemporaryDirectory() as temp:

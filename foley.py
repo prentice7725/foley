@@ -1,8 +1,9 @@
-import argparse, os, subprocess, sys
+import argparse, importlib, os, subprocess, sys
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent / "app"
 sys.path.insert(0, str(APP))
+from home import data_home
 
 
 def main():
@@ -23,7 +24,7 @@ def main():
     parser.add_argument(
         "--rescan",
         action="store_true",
-        help="Run incremental analysis again, retrying skipped files",
+        help="Verify models and run incremental analysis again, retrying skipped files",
     )
     parser.add_argument("--index-only", action="store_true")
     args = parser.parse_args()
@@ -31,16 +32,7 @@ def main():
         parser.error("Invalid port")
     if args.basic and (args.ai or args.map):
         parser.error("Use --basic or --ai/--map")
-    home = (
-        Path(
-            os.getenv(
-                "FOLEY_HOME",
-                Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local" / "share")) / "Foley",
-            )
-        )
-        .expanduser()
-        .resolve()
-    )
+    home = data_home()
     last = home / "last-library.txt"
     folder = args.folder
     if not folder and not args.choose:
@@ -79,13 +71,24 @@ def main():
     digest = scan(force=args.rescan)
     if ai:
         try:
-            import onnxruntime, soundfile, numpy, sklearn, soxr, tokenizers, ctranslate2, sentencepiece
+            # DLL 오류까지 잡으려면 설치 여부만 보지 않고 실제로 불러와야 한다.
+            for name in (
+                "onnxruntime",
+                "soundfile",
+                "numpy",
+                "sklearn",
+                "soxr",
+                "tokenizers",
+                "ctranslate2",
+                "sentencepiece",
+            ):
+                importlib.import_module(name)
         except ImportError as e:
             raise SystemExit(f"{e}\nRun Setup-AI.cmd or install requirements.txt first.")
         from download import install
         from ucs_vectors import vector_path
 
-        install()
+        install(force=args.rescan)
         ready = base / "ai.ready"
         for file in [
             base / "catalog.json",

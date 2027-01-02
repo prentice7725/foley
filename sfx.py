@@ -10,17 +10,9 @@ PROJECT = Path(__file__).resolve().parent
 def configure(folder):
     global root, base, models
     sys.path.insert(0, str(PROJECT / "app"))
-    home = (
-        Path(
-            os.getenv(
-                "FOLEY_HOME",
-                Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local" / "share")) / "Foley",
-            )
-        )
-        .expanduser()
-        .resolve()
-    )
-    last = home / "last-library.txt"
+    from home import data_home
+
+    last = data_home() / "last-library.txt"
     folder = (
         folder
         or os.getenv("FOLEY_ROOT")
@@ -71,9 +63,18 @@ def source(row):
     return path
 
 
+def reserved(path):
+    """CON, NUL처럼 Windows에서 파일로 만들 수 없는 이름인지 확인한다."""
+    if os.name != "nt":
+        return False
+    # Python 3.13부터 pathlib 대신 os.path의 함수를 쓴다.
+    check = getattr(os.path, "isreserved", None)
+    return check(path) if check else path.is_reserved()
+
+
 def output_path(dest, ext):
     p = Path(dest).expanduser()
-    if not p.name or p.suffix.lower() != ext or ":" in p.name or p.is_reserved():
+    if not p.name or p.suffix.lower() != ext or ":" in p.name or reserved(p):
         raise ValueError("Specify an output filename with extension " + ext)
     parent = p.parent.resolve()
     if parent.is_relative_to(root):
