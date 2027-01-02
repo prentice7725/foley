@@ -167,7 +167,7 @@ python install_skill.py
 
 Foley는 WAV, MP3, M4A, OGG, FLAC, AIF, AIFF, Opus 파일을 찾습니다. 재생 여부는 브라우저와 코덱에 따라 달라집니다. AI 모드에서는 SoundFile로 음원을 읽습니다. 추가 형식이 필요하면 FFmpeg 실행 파일이 있는 폴더를 `PATH`에 등록하세요.
 
-효과음 팩 폴더에 `tracklist.csv`나 `file list.xlsx`가 있으면 Foley가 A열에서 파일명을, B열에서 설명을 읽습니다. Foley는 같은 팩에서 파일명에 대응하는 설명이 하나일 때만 연결합니다.
+효과음 팩 폴더에 `tracklist.csv`나 `file list.xlsx`가 있으면 Foley가 A열에서 파일명을, B열에서 설명을 읽습니다. CSV는 UTF-8 또는 한국어 Excel의 기본 인코딩(CP949)으로 저장하세요. Foley는 같은 팩에서 파일명에 대응하는 설명이 하나일 때만 연결합니다.
 
 ## 데이터 저장 위치
 

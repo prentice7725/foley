@@ -200,7 +200,7 @@
 
 <dialog id=editor>
 <h2><svg class="ico" aria-hidden="true"><use href="#i-tags"/></svg> 태그 수정</h2><div id=editing class=clip></div><p id=explain style="white-space:pre-line;font-size:13px"></p>
-<p>쉼표로 구분해 주세요. 수정한 태그는 이 브라우저에 저장되며 AI 분류보다 우선합니다.</p>
+<p>쉼표로 구분해 주세요. 수정한 태그는 로컬 DB에 저장되며 AI 분류보다 우선합니다.</p>
 <label id=ucsEditLabel for=ucsEdit>UCS 분류 수정</label><select id=ucsEdit></select><input id=labels maxlength=150 placeholder="금속, 타격, 검"><button id=reuse>기준음 태그 가져오기</button>
 <hr><nav><button id=remove>자동 분류로 복원</button><span style="flex:1"></span><button onclick="$('editor').close()">취소</button><button id=save>저장</button></nav></dialog>
 <script>
@@ -350,8 +350,13 @@ function draw(){
  let l=$('list');l.replaceChildren()
  if(!view.length)l.innerHTML='<div class="empty">'+glyph('search')+'<strong>조건에 맞는 소리가 없어요</strong>검색어나 필터를 바꿔 보세요.</div>'
  if(pageStart>0){let prev=document.createElement('button');prev.textContent='↑ 앞의 100개 보기';prev.onclick=()=>{pageStart=Math.max(0,pageStart-100);draw()};l.append(prev)}
- view.slice(pageStart,limit).forEach((x,offset)=>{
- let i=pageStart+offset
+ appendRows(pageStart)
+}
+// 더 보기를 눌러도 이미 그린 행은 그대로 두고 새 행만 덧붙인다.
+function appendRows(from){
+ let l=$('list')
+ view.slice(from,limit).forEach((x,offset)=>{
+ let i=from+offset
  let r=document.createElement('div');r.className='row'+(x===cur?' active':'');r.id='r'+i;r.title=x.p+'\n'+ucsTitle(code(x))+' · '+(manualUcs[x.p]?'내 분류':x.evidence)+'\n'+x.reason
  r.classList.add('cols')
  r.innerHTML='<button aria-label="즐겨찾기"></button><div class=clip><div class=clip></div><small class=clip></small></div><div class=tagcol></div><div class=profile>'+bars(x)+'</div><em class=format></em><span></span>'
@@ -363,7 +368,7 @@ function draw(){
  r.querySelector('em').textContent=x.ext;r.querySelector('em').title=x.c?x.c+'채널':x.ext
  r.lastChild.textContent=x.d?(x.d>=60?Math.floor(x.d/60)+':'+String(Math.floor(x.d%60)).padStart(2,'0'):x.d.toFixed(2)+' s'):'—';r.lastChild.title=x.d?x.d.toFixed(2)+'초':''
  r.onclick=()=>listen(i);l.append(r)})
- if(limit<view.length){let b=document.createElement('button');b.id='more';b.textContent='100개 더 보기';b.onclick=()=>{limit+=100;draw()};l.append(b)}
+ if(limit<view.length){let b=document.createElement('button');b.id='more';b.textContent='100개 더 보기';b.onclick=()=>{b.remove();let next=limit;limit+=100;appendRows(next)};l.append(b)}
 }
 async function toggle(x){
  if(!await preferences.save(x.p,{favorite:fav.has(x.p)?null:true}))return

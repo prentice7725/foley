@@ -2,7 +2,7 @@ from sfx import agent_config
 from preferences import Conflict, open_library
 import hashlib
 import sqlite3
-import json, os, sys, webbrowser, struct, subprocess, shutil, mimetypes
+import json, os, re, sys, webbrowser, struct, subprocess, shutil, mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
 from settings import web, assets, base, source, root, library_id
@@ -205,6 +205,38 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def span(self, size):
+        """Range 헤더를 (시작, 끝, 부분 응답 여부)로 바꾼다. 범위를 벗어나면 None을 반환한다."""
+        match = re.fullmatch(r"bytes=([0-9]{0,18})-([0-9]{0,18})", self.headers.get("Range", ""))
+        if not match or not any(match.groups()):
+            return 0, size, False
+        first, last = match.groups()
+        if not first:
+            start, end = max(0, size - int(last)), size
+        else:
+            start, end = int(first), min(size, int(last) + 1) if last else size
+            if last and int(last) < start:
+                return 0, size, False
+        return (start, end, True) if start < end else None
+
+    def media_headers(self, kind, size, start, end, partial):
+        # 브라우저는 범위 요청을 지원하는 응답에서만 재생 위치를 옮길 수 있다.
+        self.send_response(206 if partial else 200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Accept-Ranges", "bytes")
+        if partial:
+            self.send_header("Content-Range", f"bytes {start}-{end - 1}/{size}")
+        self.send_header("Content-Length", str(end - start))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.end_headers()
+
+    def unsatisfiable(self, size):
+        self.send_response(416)
+        self.send_header("Content-Range", f"bytes */{size}")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def play(self, path):
         if sf is None and (
             not shutil.which("ffmpeg")
@@ -219,20 +251,26 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             return self.send_error(404)
         with stream as f:
-            self.send_response(200)
-            self.send_header(
-                "Content-Type",
-                (
-                    "audio/mp4"
-                    if path.lower().endswith(".m4a")
-                    else mimetypes.guess_type(path)[0] or "application/octet-stream"
-                ),
+            size = os.fstat(f.fileno()).st_size
+            span = self.span(size) if size else (0, 0, False)
+            if span is None:
+                return self.unsatisfiable(size)
+            start, end, partial = span
+            kind = (
+                "audio/mp4"
+                if path.lower().endswith(".m4a")
+                else mimetypes.guess_type(path)[0] or "application/octet-stream"
             )
-            self.send_header("Content-Length", str(os.fstat(f.fileno()).st_size))
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.end_headers()
             try:
-                shutil.copyfileobj(f, self.wfile, 65536)
+                self.media_headers(kind, size, start, end, partial)
+                f.seek(start)
+                left = end - start
+                while left:
+                    block = f.read(min(65536, left))
+                    if not block:
+                        break
+                    self.wfile.write(block)
+                    left -= len(block)
             except ConnectionError:
                 pass
 
@@ -263,20 +301,27 @@ class Handler(BaseHTTPRequestHandler):
                         b"data",
                         size,
                     )
+                    span = self.span(size + 44)
+                    if span is None:
+                        return self.unsatisfiable(size + 44)
+                    start, end, partial = span
+                    frame, skip = divmod(max(0, start - 44), c * 2)
                     try:
-                        self.send_response(200)
-                        self.send_header("Content-Type", "audio/wav")
-                        self.send_header("Content-Length", str(size + 44))
-                        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
-                        self.end_headers()
-                        self.wfile.write(header)
-                        while True:
+                        if frame:
+                            f.seek(frame)
+                        self.media_headers("audio/wav", size + 44, start, end, partial)
+                        head = header[start:end]
+                        self.wfile.write(head)
+                        left = end - start - len(head)
+                        while left > 0:
                             block = f.read(16384, dtype="float32")
                             if not block.size:
                                 break
-                            self.wfile.write(
-                                np.clip(block * 32768, -32768, 32767).astype("<i2").tobytes()
-                            )
+                            pcm = np.clip(block * 32768, -32768, 32767).astype("<i2").tobytes()
+                            pcm = pcm[skip : skip + left]
+                            self.wfile.write(pcm)
+                            left -= len(pcm)
+                            skip = 0
                     except (ConnectionError, OSError, RuntimeError):
                         pass
                     return
