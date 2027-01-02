@@ -1,8 +1,9 @@
-from settings import base, assets, models, source, root
-from ucs_vectors import vector_path
-from semantic import *
+import json, re, sqlite3
 from collections import Counter, defaultdict
-from categories import *
+import numpy as np
+from categories import CODES, ROWS, by_name, label, words
+from settings import base
+from ucs_vectors import vector_path
 
 
 def vecs(rows):

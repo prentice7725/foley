@@ -325,7 +325,17 @@ function sidebar(){
  let text=document.createElement('span');text.className='clip';text.textContent=k==='전체'?'전체 사운드':k.replace(/^★ /,'');b.append(text)
  let n=document.createElement('em');n.textContent=(k==='전체'?all.length:k.startsWith('★')?fav.size:counts.get(k)).toLocaleString();b.append(n);b.onclick=()=>{cat=k;sidebar();filter()};$(top?'primary':'cats').append(b)
  }}
+// 입력이 잠깐 멈췄을 때 한 번만 걸러 낸다.
+let filterTimer=0
+function filterSoon(){clearTimeout(filterTimer);filterTimer=setTimeout(filter,120)}
+function flushFilter(){if(filterTimer)filter()}
 function filter(){
+ const total=select()
+ heading(total)
+ pageStart=0;limit=100;$('list').scrollTop=0;draw();atlas.update()
+}
+function select(){
+ clearTimeout(filterTimer);filterTimer=0
  let terms=semantic?[]:$('q').value.toLowerCase().trim().split(/\s+/),dur=$('duration').value,pack=$('pack').value
  view=all.filter(x=>matchesUcs(x)&&(!pack||x.pack===pack)&&(cat==='전체'||(cat.startsWith('★')?fav.has(x.p):category(x).includes(cat)))&&(!dur||dur==(!x.d?'?':x.d<=1?1:x.d<=3?3:x.d<=10?10:11))&&terms.every(t=>($('mode').selectedIndex===3?x.text:x.search).includes(t)||ucsSearch(x,t)||(savedTags[x.p]||[]).some(k=>k.toLowerCase().includes(t))))
  if(anchor)view=view.filter(x=>rank.has(x.id)&&(!$('group').checked||(x.key!==anchor.key&&x.file.replace(/\.[^.]+$/,'').toLowerCase()!==anchor.file.replace(/\.[^.]+$/,'').toLowerCase()))).sort((a,b)=>rank.get(a.id)-rank.get(b.id))
@@ -338,12 +348,14 @@ function filter(){
  let s=$('sort').selectedIndex
  if(semantic&&!anchor){view=view.slice(0,500);total=view.length}
  if(s&&!anchor&&!semantic)view.sort((x,y)=>s===3?x.file.localeCompare(y.file):!x.d-!y.d||(s===1?1:-1)*(x.d-y.d))
+ return total
+}
+function heading(total){
  $('heading').textContent=anchor?'비슷한 소리':semantic?'문장 검색 결과':$('q').value.trim()?'검색 결과':cat==='전체'?'전체 사운드':cat.replace(/^★ /,'')
  $('count').textContent=view.length.toLocaleString()+'개'
  $('count').title='포맷 묶기 전 '+total.toLocaleString()+'개'
  $('clearQ').hidden=!$('q').value
  $('q').parentElement.classList.toggle('typing',!!$('q').value)
- pageStart=0;limit=100;$('list').scrollTop=0;draw();atlas.update()
 }
 function draw(){
  if(atlas.visible())return
@@ -372,7 +384,18 @@ function appendRows(from){
 }
 async function toggle(x){
  if(!await preferences.save(x.p,{favorite:fav.has(x.p)?null:true}))return
- sidebar();let pos=$('list').scrollTop,oldPage=pageStart;filter();pageStart=Math.min(oldPage,Math.max(0,view.length-100));limit=pageStart+Math.ceil(pos/50)+100;draw();$('list').scrollTop=pos}
+ sidebar()
+ const old=view,total=select()
+ heading(total)
+ // 보이는 목록이 그대로면 별표만 바꾼다.
+ if(view.length===old.length&&view.every((y,i)=>y===old[i])){
+  const star=$('r'+view.indexOf(x))?.firstChild
+  if(star)star.className=fav.has(x.p)?'star':''
+  atlas.mark();return
+ }
+ const pos=$('list').scrollTop
+ pageStart=Math.min(pageStart,Math.max(0,view.length-100));limit=pageStart+Math.ceil(pos/50)+100;draw();$('list').scrollTop=pos;atlas.update()
+}
 function listen(i){
  if(!view[i])return
  cur=view[i];if(atlas.visible())atlas.select(cur);else{if(i<pageStart||i>=limit){pageStart=Math.max(0,i-40);limit=i+100;draw()}
@@ -386,7 +409,7 @@ function playFile(x){
  a.src=indexedUrl('/play/'+x.id);a.play().catch(e=>{if(e.name!=='AbortError')$('info').textContent='재생 실패 · 새로고침 후 파일 경로와 코덱을 확인하세요'})
 }
 function copyLabel(ok){$('copy').innerHTML=glyph(ok?'check':'copy')+'<span>'+(ok?'복사 완료':'경로 복사')+'</span>'}
-$('clearQ').onclick=()=>{$('q').value='';$('q').oninput();$('q').focus()}
+$('clearQ').onclick=()=>{$('q').value='';clearSentence();filter();$('q').focus()}
 $('prev').onclick=()=>listen(Math.max(0,view.indexOf(cur)-1))
 $('next').onclick=()=>listen(Math.min(view.length-1,view.indexOf(cur)+1))
 function transport(running){$('play').innerHTML=glyph(running?'pause':'play');document.body.classList.toggle('playing',running)}
@@ -399,7 +422,7 @@ a.ontimeupdate=()=>{
 }
 $('play').onclick=()=>!cur?listen(0):playing!==cur||a.ended?playFile(cur):!a.paused?a.pause():a.play()
 $('copy').onclick=async()=>{if(cur){await navigator.clipboard.writeText(cfg.root+cur.p.split('\\').join(cfg.sep));copyLabel(true)}}
-$('q').oninput=()=>{clearSentence();filter()};for(let id of ['pack','duration','group','sort'])$(id).onchange=filter
+$('q').oninput=()=>{clearSentence();filterSoon()};for(let id of ['pack','duration','group','sort'])$(id).onchange=filter
 $('mode').onchange=()=>{cat='전체';sidebar();filter()}
 function clearSimilar(){
  request++;anchor=null;previous=null;$('source').hidden=true;$('sort').disabled=false
@@ -458,6 +481,7 @@ document.onkeydown=e=>{
  if(e.target===$('q')&&e.key!=='ArrowDown'&&e.key!=='Enter')return
  if(e.target.tagName==='SELECT'||(e.key==='Enter'&&e.target.tagName==='BUTTON'))return
  if(cfg.ai&&e.key.toLowerCase()==='m'){atlas.switchTo(!atlas.visible());return}
+ flushFilter()
  let i=view.indexOf(cur)
  if(e.key==='ArrowDown'||e.key==='Enter'){document.activeElement.blur();listen(e.key==='Enter'?0:i+1)}
  else if(e.key==='ArrowUp')listen(Math.max(0,i-1))

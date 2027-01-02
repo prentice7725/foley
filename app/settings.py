@@ -3,11 +3,12 @@
 import hashlib, os, sys
 from pathlib import Path
 
+from home import data_home
+
 project = Path(__file__).resolve().parents[1]
 assets = project / "assets"
 web = project / "web"
-default = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local" / "share")) / "Foley"
-home = Path(os.environ.get("FOLEY_HOME", default)).expanduser().resolve()
+home = data_home()
 models = home / "models"
 root = Path(os.environ.get("FOLEY_ROOT", ".")).expanduser().resolve()
 library_id = hashlib.sha256(os.fsencode(os.path.normcase(str(root)))).hexdigest()[:24]

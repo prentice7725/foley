@@ -1,8 +1,11 @@
-from settings import base, assets, models, source, root
-
 """Offline bilingual text-to-audio retrieval. Query words never leave localhost."""
-from ucs import vecs, base, np, Text, norm, threading, json, re, words
+
+import re, threading
 from functools import lru_cache
+import numpy as np
+from categories import words
+from semantic import Text, norm
+from ucs import vecs
 
 # Longest phrases win where Korean nouns overlap.
 terms = """야옹|미야옹:cat meowing:meow kitten meowing:ANMLCat

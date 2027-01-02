@@ -1,6 +1,5 @@
-from settings import base, assets, models, source, root
-import os, sys, json, sqlite3, time, subprocess, threading
-from pathlib import Path
+from settings import base, models, source
+import os, sys, json, sqlite3, time, subprocess
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 

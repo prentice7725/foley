@@ -1,7 +1,8 @@
-from settings import base, assets, models, source, root
+from settings import base, models
 from preferences import legacy_mapping
-from analyze import connect, np, base
+from analyze import connect
 import csv, json, hashlib
+import numpy as np
 
 with open(models / "yamnet_class_map.csv", encoding="utf8") as f:
     names = [r[2] for r in list(csv.reader(f))[1:]]

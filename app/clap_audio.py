@@ -1,6 +1,6 @@
-from settings import base, assets, models, source, root
-from analyze import base, np, os, sys, subprocess, ThreadPoolExecutor, Path, json
-import soundfile as sf, soxr
+import subprocess
+import numpy as np, soundfile as sf, soxr
+from settings import source
 
 
 def pcm(p):

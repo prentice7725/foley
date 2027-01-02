@@ -1,9 +1,8 @@
-from settings import base, assets, models, source, root
-import sys, os, json, sqlite3, re, csv, threading
-from pathlib import Path
+import re
 from functools import lru_cache
 import numpy as np, onnxruntime as rt
 from tokenizers import Tokenizer
+from settings import models
 
 
 def norm(x):

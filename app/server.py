@@ -2,7 +2,7 @@ from sfx import agent_config
 from preferences import Conflict, open_library
 import hashlib
 import sqlite3
-import json, os, re, sys, webbrowser, struct, subprocess, shutil, mimetypes
+import json, os, re, webbrowser, struct, subprocess, shutil, mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
 from settings import web, assets, base, source, root, library_id
@@ -42,6 +42,13 @@ def page(ai):
 def serve(port, ai, show_map, open_browser):
     global version, library, engine, rows, static, url, sf, np, preferences
     url = f"http://127.0.0.1:{port}/"
+    # 색인을 모두 불러온 뒤에야 포트 오류를 알리지 않도록 먼저 연다.
+    try:
+        server = Server(("127.0.0.1", port), Handler)
+    except OSError as e:
+        raise SystemExit(
+            f"Cannot bind port {port}. Close the existing Foley server or use --port. {e}"
+        )
     data = (base / "index.json").read_bytes()
     version = index_version(data)
     rows = json.loads(data)
@@ -88,17 +95,16 @@ def serve(port, ai, show_map, open_browser):
             }
         ).encode(),
     }
-    try:
-        server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    except OSError as e:
-        raise SystemExit(
-            f"Cannot bind port {port}. Close the existing Foley server or use --port. {e}"
-        )
     print(url, flush=True)
     if open_browser:
         webbrowser.open(url + ("#map" if show_map else ""))
     with server:
         server.serve_forever()
+
+
+class Server(ThreadingHTTPServer):
+    # Windows에서 이 옵션을 켜면 이미 실행 중인 Foley와 같은 포트를 함께 열 수 있다.
+    allow_reuse_address = os.name != "nt"
 
 
 class Handler(BaseHTTPRequestHandler):

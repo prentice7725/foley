@@ -1,9 +1,8 @@
-from scan import FORMATS
-from settings import base, assets, models, source, root
-
 """Read local publisher lists as data only. Match unique basenames inside each pack."""
+
+from scan import FORMATS
+from settings import base, root
 import csv, io, json, zipfile, re, collections, unicodedata
-from pathlib import Path
 from xml.etree import ElementTree as ET
 
 

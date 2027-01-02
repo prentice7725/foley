@@ -193,5 +193,5 @@ const atlas=(()=>{
  }
  $('listView').onclick=()=>switchTo(false);$('mapView').onclick=()=>switchTo(true)
  new ResizeObserver(resize).observe(plot)
- return {init,visible,update,select,switchTo,reset(){revision='';fit()}}
+ return {init,visible,update,mark(){if(visible()){controls();paint()}},select,switchTo,reset(){revision='';fit()}}
 })()
