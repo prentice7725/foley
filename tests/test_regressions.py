@@ -118,6 +118,11 @@ class RegressionTests(unittest.TestCase):
                     httpd.shutdown()
                     thread.join()
 
+    def test_port_conflict(self):
+        with server.Server(("127.0.0.1", 0), server.Handler) as first:
+            with self.assertRaises(OSError):
+                server.Server(first.server_address, server.Handler).server_close()
+
     def test_coin_priority(self):
         try:
             import retrieval

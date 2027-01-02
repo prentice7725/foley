@@ -89,7 +89,7 @@ def serve(port, ai, show_map, open_browser):
         ).encode(),
     }
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+        server = Server(("127.0.0.1", port), Handler)
     except OSError as e:
         raise SystemExit(
             f"Cannot bind port {port}. Close the existing Foley server or use --port. {e}"
@@ -99,6 +99,10 @@ def serve(port, ai, show_map, open_browser):
         webbrowser.open(url + ("#map" if show_map else ""))
     with server:
         server.serve_forever()
+
+
+class Server(ThreadingHTTPServer):
+    pass
 
 
 class Handler(BaseHTTPRequestHandler):
