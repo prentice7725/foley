@@ -271,6 +271,25 @@ nav button{font-size:13px}
 
 .storage div {min-width:0}.storage strong{display:block}
 
+#dupOpen{height:40px}
+#dupBox{width:min(820px,96vw);height:min(720px,92vh);padding:22px 26px}
+#dupBox[open]{display:flex;flex-direction:column}
+#dupBox>*{flex:none}
+#dupClose{background:transparent;color:var(--dim)}
+.dupBar{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#cdbfff;font-size:13.5px}
+#dupProgress{appearance:none;width:100%;height:5px;border:0;border-radius:5px;overflow:hidden;margin-top:12px}
+#dupProgress::-webkit-progress-bar{background:#414250}
+#dupProgress::-webkit-progress-value{background:#b7a4ff}
+#dupQuery{width:100%;height:38px;margin-top:12px;background:#13141a;border:1px solid #424250;border-radius:9px;padding:0 12px}
+#dupBox #dupList{flex:1;min-height:0;overflow:auto;margin-top:12px;scrollbar-gutter:stable}
+.dupGroup{background:#17181e;border-radius:11px;padding:10px 12px;margin-bottom:10px}
+.dupHead{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.dupHead button{width:32px;height:32px;padding:0;flex:none}
+.dupHead small{margin-left:auto;white-space:nowrap}
+.dupFile{display:flex;align-items:center;gap:7px;padding:5px 0 5px 42px;font-size:13px;color:#c2c4d0}
+.dupFile span{flex:1;min-width:0;overflow-wrap:anywhere}
+.dupFile em{font-size:11.5px;color:#d0c2ff;background:#39314f;border-radius:6px;padding:2px 7px;max-width:130px;flex:none}
+.dupFile button{height:28px;font-size:12px;padding:0 9px;background:transparent;color:var(--dim);flex:none}
 #reviewOpen{height:40px}
 #reviewCount{color:var(--mint);font-variant-numeric:tabular-nums}
 #reviewBox{width:min(956px,96vw);padding:22px 26px}
@@ -310,3 +329,9 @@ nav button{font-size:13px}
 #agentText{display:block;width:100%;background:#131419;color:var(--text);font:13px/1.55 monospace;border:1px solid #383946;border-radius:8px;margin:12px 0;padding:12px;resize:vertical}
 #agentCopy{background:var(--mint);color:#191326;font-weight:700}
 #agentStatus{font-size:13px;color:var(--mint);margin-left:8px}
+
+@media(max-height:760px){
+ #primary button{height:35px}
+ #reviewOpen,#agentOpen,#dupOpen{height:34px}
+ .shelf{padding-block:8px}
+}

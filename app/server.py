@@ -1,5 +1,6 @@
 from sfx import agent_config
 from preferences import Conflict, open_library
+from duplicates import Finder
 import hashlib
 import sqlite3
 import json, os, re, webbrowser, struct, subprocess, shutil, mimetypes
@@ -34,6 +35,7 @@ def page(ai):
         ("ATLAS", "atlas.js"),
         ("WAVE", "wave.js"),
         ("COLLECTIONS", "collections.js"),
+        ("DUPLICATES", "duplicates.js"),
         ("MAPCSS", "atlas.css"),
         ("STUDIO", "studio.css"),
     ]:
@@ -42,7 +44,7 @@ def page(ai):
 
 
 def serve(port, ai, show_map, open_browser):
-    global version, library, engine, rows, static, url, sf, np, preferences
+    global version, library, engine, rows, static, url, sf, np, preferences, finder
     url = f"http://127.0.0.1:{port}/"
     # 색인을 모두 불러온 뒤에야 포트 오류를 알리지 않도록 먼저 연다.
     try:
@@ -79,6 +81,7 @@ def serve(port, ai, show_map, open_browser):
         hints = conflicts(engine.audio, np.load(vector_path()), [label(r) for r in ROWS], cats)
     agent = agent_config(root, rows, base)
     preferences = open_library(base, rows, [r["CatID"] for r in ROWS], agent["ids"])
+    finder = Finder(rows, source, base / "duplicates.json")
     static = {
         "/": page(ai),
         "/Pretendard.woff2": (assets / "Pretendard.woff2").read_bytes(),
@@ -121,6 +124,7 @@ class Handler(BaseHTTPRequestHandler):
             "/preferences/load",
             "/preferences/edit",
             "/preferences/collections",
+            "/duplicates",
         ):
             return self.send_error(404)
         try:
@@ -139,6 +143,11 @@ class Handler(BaseHTTPRequestHandler):
                         data["action"], data.get("id"), data.get("name"), data.get("path")
                     )
                 result = preferences.collections()
+            elif self.path == "/duplicates":
+                # 결과는 목록 순번으로 전달하므로 다른 색인을 보는 창에는 주지 않는다.
+                if data["version"] != version:
+                    return self.send_error(409)
+                result = finder.handle(data["action"])
             else:
                 preferences.write(data["path"], data["before"], data["changes"])
                 result = {"saved": True}
