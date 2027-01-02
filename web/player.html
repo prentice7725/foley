@@ -137,19 +137,27 @@
   <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
   <path d="m7 22-4-4 4-4" />
   <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+</symbol><symbol id="i-folder-plus" viewBox="0 0 24 24">
+  <path d="M12 10v6" />
+  <path d="M9 13h6" />
+  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+</symbol><symbol id="i-pencil" viewBox="0 0 24 24">
+  <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+  <path d="m15 5 4 4" />
 </symbol></svg>
 
 <aside>
 <h1><span class=brand><svg class="ico" aria-hidden="true"><use href="#i-audio-lines"/></svg></span>Sori Depot</h1>
 <section class=shelf><div id=primary></div><button id=reviewOpen disabled><svg class=ico aria-hidden=true><use href="#i-scan"/></svg>오분류 검토함<em id=reviewCount>…</em></button><button id=agentOpen disabled><svg class=ico aria-hidden=true><use href="#i-sparkles"/></svg>AI 작업 연결</button></section>
+<div id=browse><section id=colShelf><h3>컬렉션</h3><button id=colNew title="새 컬렉션" aria-label="새 컬렉션"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button><div id=cols></div></section>
 <section class=sidehead><h3>카테고리</h3><select id=mode aria-label="분류 기준"><option>통합 분류</option><option>파일명 분류</option><option>내 태그</option><option>AI 음향만</option></select></section>
-<div id=cats></div>
+<div id=cats></div></div>
 <div class=storage><svg class="ico" aria-hidden="true"><use href="#i-hard-drive"/></svg><div><strong id=folderName class=clip>로컬 보관함</strong><small id=coverage></small><small id=uStats></small></div><i title="로컬 보관함"></i></div>
 </aside>
 <main>
 <header><div class=searchbox><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id=q placeholder="파일명, 태그 또는 찾고 싶은 소리를 입력하세요" maxlength=240 autocomplete=off aria-label="소리 검색"><kbd>/</kbd><button id=clearQ hidden aria-label="검색어 지우기"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div><select id=queryMode aria-label="문장 검색 방식"><option>CLAP + 태그</option><option>CLAP 음향만</option></select><button id=meaning title="문장 검색 (Ctrl + Enter)"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"/></svg> 문장 검색</button></header>
 <section id=workspace>
-<div class=topline><h2 id=heading>전체 사운드</h2><span id=count>준비 중</span>
+<div class=topline><h2 id=heading>전체 사운드</h2><span id=count>준비 중</span><button id=colEdit hidden title="컬렉션 이름 변경 · 삭제" aria-label="컬렉션 관리"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg></button>
 <div class=options><label><input type=checkbox id=group checked> 포맷 묶기</label><div class=sorter><svg class="ico" aria-hidden="true"><use href="#i-arrow-down-wide-narrow"/></svg><select id=sort aria-label="정렬 기준"><option>기본순</option><option>짧은 순</option><option>긴 순</option><option>이름순</option></select></div></div><div id=views><button id=listView aria-pressed=true><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg> 목록</button><button id=mapView aria-pressed=false title="M으로 전환"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg> 소리 지도</button></div></div>
 <div id=tools><label><svg class="ico" aria-hidden="true"><use href="#i-folder-open"/></svg><select id=pack aria-label="사운드 팩"><option value="">모든 팩</option></select></label><label><svg class="ico" aria-hidden="true"><use href="#i-timer"/></svg><select id=duration aria-label="재생 길이"><option value="">모든 길이</option><option value="1">1초 이하</option><option value="3">1~3초</option><option value="10">3~10초</option><option value="11">10초 초과</option><option value="?">길이 미확인</option></select></label><label><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg><select id=uMain aria-label="UCS 대분류"><option value="">UCS 전체</option></select></label><label><select id=uSub aria-label="UCS 세부 분류" disabled><option value="">모든 세부 분류</option></select></label><button id=reset title="필터 초기화"><svg class="ico" aria-hidden="true"><use href="#i-rotate-ccw"/></svg> 초기화</button></div>
 <div id=semanticInfo hidden></div>
@@ -164,7 +172,7 @@
 <div id=details class=clip><div id=title class=clip>소리를 선택하세요</div><small class=clip id=aiDetail></small><small class=clip id=info>목록을 클릭하면 바로 재생합니다</small></div>
 <div id=meter><small id=selection hidden></small><small id=time>0:00</small><button id=loopWave aria-pressed=false aria-label="반복 재생" title="반복 재생 (L)"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg></button></div>
 <label class=volume><svg class="ico" aria-hidden="true"><use href="#i-volume-2"/></svg><input id=vol type=range min=0 max=100 value=45 title="음량"></label>
-<div class=actions><button id=edit title="태그 수정" disabled><svg class="ico" aria-hidden="true"><use href="#i-tags"/></svg><span>태그 수정</span></button><button id=copy title="경로 복사" disabled><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>경로 복사</span></button><button id=find disabled><svg class="ico" aria-hidden="true"><use href="#i-audio-waveform"/></svg> 비슷한 소리</button></div>
+<div class=actions><button id=collect title="컬렉션에 담기 (C)" aria-label="컬렉션에 담기" disabled><svg class="ico" aria-hidden="true"><use href="#i-folder-plus"/></svg><span>컬렉션</span></button><button id=edit title="태그 수정" disabled><svg class="ico" aria-hidden="true"><use href="#i-tags"/></svg><span>태그 수정</span></button><button id=copy title="경로 복사" disabled><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span>경로 복사</span></button><button id=find disabled><svg class="ico" aria-hidden="true"><use href="#i-audio-waveform"/></svg> 비슷한 소리</button></div>
 </div>
 </footer>
 <dialog id=agentBox aria-labelledby=agentTitle>
@@ -178,6 +186,24 @@
  <p id=agentSummary></p>
  <p>분류와 태그, 즐겨찾기를 로컬 DB에 저장합니다. 코딩 AI도 같은 DB에서 최신 기록을 읽습니다.</p>
  <span role=status id=agentStatus></span>
+</dialog>
+
+<dialog id=collectBox aria-labelledby=collectTitle>
+ <div class=revHead><h2 id=collectTitle>컬렉션에 담기</h2><button id=collectClose aria-label="닫기">✕</button></div>
+ <div id=collectSound class=clip></div>
+ <div id=collectList></div>
+ <p id=collectHelp>숫자 키를 누르면 바로 담거나 빼고 닫습니다.</p>
+ <form id=collectForm class=colForm><input id=newCollection maxlength=60 autocomplete=off placeholder="새 컬렉션 이름 · 예) 보스전" aria-label="새 컬렉션 이름"><button>만들고 담기</button></form>
+ <div id=collectStatus role=status></div>
+</dialog>
+
+<dialog id=colBox aria-labelledby=colTitle>
+ <h2 id=colTitle>새 컬렉션</h2>
+ <form id=colForm>
+  <div class=colForm><input id=colName maxlength=60 autocomplete=off placeholder="예) 숲 스테이지" aria-label="컬렉션 이름"></div>
+  <div id=colStatus role=status></div>
+  <nav><button type=button id=colDelete>컬렉션 삭제</button><span style="flex:1"></span><button type=button id=colCancel>취소</button><button id=colSave>만들기</button></nav>
+ </form>
 </dialog>
 
 <dialog id=reviewBox aria-labelledby=reviewTitle>
@@ -235,6 +261,7 @@ $('folderName').textContent=cfg.name;$('folderName').title=cfg.root
 /*CONTEXT*/
 /*DISCOVERY*/
 /*REVIEW*/
+/*COLLECTIONS*/
 const agentBridge=(()=>{
  const dialog=$('agentBox')
  let config
@@ -257,11 +284,12 @@ const agentBridge=(()=>{
 
 const rules=Object.entries(dict).map(([k,v])=>[k,new RegExp('\\b('+v+')\\b','i')])
 let pageStart=0,playing=null,meta,anchor=null,previous=null,rank=new Map(),request=0
+let gap=null
 let all=[],view=[],cur=null,cat='전체',limit=100,a=new Audio()
 a.volume=.45
 const glyph=name=>'<svg class="ico" aria-hidden="true"><use href="#i-'+name+'"/></svg>'
 function hints(on){
- const items=on?[['클릭','재생'],['휠','확대·축소'],['드래그','이동'],['F','즐겨찾기'],['S','유사음'],['L','반복'],['M','목록']]:[['↑ ↓','이동하며 듣기'],['Space','재생·정지'],['F','즐겨찾기'],['S','유사음'],['L','반복'],['A','기준음'],['M','지도']]
+ const items=on?[['클릭','재생'],['휠','확대·축소'],['드래그','이동'],['F','즐겨찾기'],['S','유사음'],['L','반복'],['C','컬렉션'],['M','목록']]:[['↑ ↓','이동하며 듣기'],['Space','재생·정지'],['F','즐겨찾기'],['S','유사음'],['L','반복'],['C','컬렉션'],['A','기준음'],['M','지도']]
  $('hint').innerHTML=items.map(([k,s])=>'<span><kbd>'+k+'</kbd>'+s+'</span>').join('')
 }
 hints(false)
@@ -325,7 +353,15 @@ $('remove').onclick=()=>{resetEditor=true;$('ucsEdit').value='';$('labels').valu
 function sidebar(){
  let counts=new Map();for(let x of all)for(let k of category(x))counts.set(k,(counts.get(k)||0)+1)
  let options=[...counts.keys()].sort((a,b)=>a.localeCompare(b,'ko'))
- $('cats').replaceChildren();$('primary').replaceChildren()
+ $('cats').replaceChildren();$('primary').replaceChildren();$('cols').replaceChildren()
+ // 다른 창에서 지운 컬렉션을 보고 있었다면 전체로 돌아간다.
+ if(cat[0]==='\0'&&!collections.find(cat))cat='전체'
+ for(const c of collections.all()){
+  const b=document.createElement('button'),name=document.createElement('span'),n=document.createElement('em'),k=collections.key(c)
+  b.className=cat===k?'on':'';b.title=c.name;name.className='clip';name.textContent=c.name;n.textContent=c.paths.size.toLocaleString()
+  b.innerHTML=glyph('folder-open');b.append(name,n);b.onclick=()=>{cat=k;sidebar();filter()};$('cols').append(b)
+ }
+ if(!collections.all().length){const p=document.createElement('p');p.textContent='C를 눌러 소리를 모아 보세요';$('cols').append(p)}
  for(let k of ['전체','★ 즐겨찾기',...options]){
  let b=document.createElement('button');b.className=cat===k?'on':''
  let top=k==='전체'||k.startsWith('★')
@@ -341,12 +377,12 @@ function flushFilter(){if(filterTimer)filter()}
 function filter(){
  const total=select()
  heading(total)
- pageStart=0;limit=100;$('list').scrollTop=0;draw();atlas.update()
+ gap=null;pageStart=0;limit=100;$('list').scrollTop=0;draw();atlas.update()
 }
 function select(){
  clearTimeout(filterTimer);filterTimer=0
- let terms=semantic?[]:$('q').value.toLowerCase().trim().split(/\s+/),dur=$('duration').value,pack=$('pack').value
- view=all.filter(x=>matchesUcs(x)&&(!pack||x.pack===pack)&&(cat==='전체'||(cat.startsWith('★')?fav.has(x.p):category(x).includes(cat)))&&(!dur||dur==(!x.d?'?':x.d<=1?1:x.d<=3?3:x.d<=10?10:11))&&terms.every(t=>($('mode').selectedIndex===3?x.text:x.search).includes(t)||ucsSearch(x,t)||(savedTags[x.p]||[]).some(k=>k.toLowerCase().includes(t))))
+ let terms=semantic?[]:$('q').value.toLowerCase().trim().split(/\s+/),dur=$('duration').value,pack=$('pack').value,group=collections.find(cat)
+ view=all.filter(x=>matchesUcs(x)&&(!pack||x.pack===pack)&&(cat==='전체'||(group?group.paths.has(x.p):cat.startsWith('★')?fav.has(x.p):category(x).includes(cat)))&&(!dur||dur==(!x.d?'?':x.d<=1?1:x.d<=3?3:x.d<=10?10:11))&&terms.every(t=>($('mode').selectedIndex===3?x.text:x.search).includes(t)||ucsSearch(x,t)||(savedTags[x.p]||[]).some(k=>k.toLowerCase().includes(t))))
  if(anchor)view=view.filter(x=>rank.has(x.id)&&(!$('group').checked||(x.key!==anchor.key&&x.file.replace(/\.[^.]+$/,'').toLowerCase()!==anchor.file.replace(/\.[^.]+$/,'').toLowerCase()))).sort((a,b)=>rank.get(a.id)-rank.get(b.id))
  if(semantic&&!anchor)view=view.filter(x=>resultRank.has(x.id)).sort((a,b)=>resultRank.get(a.id)-resultRank.get(b.id))
  let total=view.length
@@ -360,7 +396,9 @@ function select(){
  return total
 }
 function heading(total){
- $('heading').textContent=anchor?'비슷한 소리':semantic?'문장 검색 결과':$('q').value.trim()?'검색 결과':cat==='전체'?'전체 사운드':cat.replace(/^★ /,'')
+ const group=collections.find(cat)
+ $('heading').textContent=anchor?'비슷한 소리':semantic?'문장 검색 결과':$('q').value.trim()?'검색 결과':cat==='전체'?'전체 사운드':group?group.name:cat.replace(/^★ /,'')
+ $('colEdit').hidden=!group||!!anchor||!!semantic
  $('count').textContent=view.length.toLocaleString()+'개'
  $('count').title='포맷 묶기 전 '+total.toLocaleString()+'개'
  $('clearQ').hidden=!$('q').value
@@ -370,6 +408,7 @@ function draw(){
  if(atlas.visible())return
  let l=$('list');l.replaceChildren()
  if(!view.length)l.innerHTML='<div class="empty">'+glyph('search')+'<strong>조건에 맞는 소리가 없어요</strong>검색어나 필터를 바꿔 보세요.</div>'
+ if(!view.length&&collections.find(cat)?.paths.size===0)l.innerHTML='<div class="empty">'+glyph('folder-plus')+'<strong>아직 담은 소리가 없어요</strong>소리를 고르고 C를 눌러 담아 보세요.</div>'
  if(pageStart>0){let prev=document.createElement('button');prev.textContent='↑ 앞의 100개 보기';prev.onclick=()=>{pageStart=Math.max(0,pageStart-100);draw()};l.append(prev)}
  appendRows(pageStart)
 }
@@ -393,24 +432,36 @@ function appendRows(from){
 }
 async function toggle(x){
  if(!await preferences.save(x.p,{favorite:fav.has(x.p)?null:true}))return
- sidebar()
+ sidebar();refreshList(x)
+}
+// 담긴 소리나 별표가 바뀐 뒤 보던 위치를 지키며 목록을 맞춘다.
+function refreshList(x){
  const old=view,total=select()
  heading(total)
  // 보이는 목록이 그대로면 별표만 바꾼다.
  if(view.length===old.length&&view.every((y,i)=>y===old[i])){
-  const star=$('r'+view.indexOf(x))?.firstChild
+  const star=x&&$('r'+view.indexOf(x))?.firstChild
   if(star)star.className=fav.has(x.p)?'star':''
   atlas.mark();return
  }
+ // 듣던 소리가 목록에서 빠지면 그 자리의 다음 소리로 이어 간다.
+ const at=old.indexOf(cur)
+ if(view.includes(cur))gap=null
+ else if(at>=0)gap=old.slice(0,at).filter(y=>view.includes(y)).length
  const pos=$('list').scrollTop
  pageStart=Math.min(pageStart,Math.max(0,view.length-100));limit=pageStart+Math.ceil(pos/50)+100;draw();$('list').scrollTop=pos;atlas.update()
 }
+function step(d){
+ const i=view.indexOf(cur)
+ return Math.max(0,i<0&&gap!==null?(d>0?gap:gap-1):i+d)
+}
 function listen(i){
  if(!view[i])return
+ gap=null
  cur=view[i];if(atlas.visible())atlas.select(cur);else{if(i<pageStart||i>=limit){pageStart=Math.max(0,i-40);limit=i+100;draw()}
  document.querySelector('.row.active')?.classList.remove('active');$('r'+i).classList.add('active');$('r'+i).scrollIntoView({block:'nearest'})}
  $('title').textContent=cur.file;$('info').textContent=cur.p;$('copy').disabled=false;copyLabel(false);$('title').title=cur.p
- $('find').disabled=!cur.ok;describe(cur);$('aiDetail').title=cur.reason
+ $('find').disabled=!cur.ok;describe(cur);$('aiDetail').title=cur.reason;collections.button()
  playFile(cur)
 }
 function playFile(x){
@@ -419,8 +470,8 @@ function playFile(x){
 }
 function copyLabel(ok){$('copy').innerHTML=glyph(ok?'check':'copy')+'<span>'+(ok?'복사 완료':'경로 복사')+'</span>'}
 $('clearQ').onclick=()=>{$('q').value='';clearSentence();filter();$('q').focus()}
-$('prev').onclick=()=>listen(Math.max(0,view.indexOf(cur)-1))
-$('next').onclick=()=>listen(Math.min(view.length-1,view.indexOf(cur)+1))
+$('prev').onclick=()=>listen(step(-1))
+$('next').onclick=()=>listen(Math.min(view.length-1,step(1)))
 function transport(running){$('play').innerHTML=glyph(running?'pause':'play');document.body.classList.toggle('playing',running)}
 a.onended=()=>{$('compare').textContent='▶ 기준음 A';transport(false)}
 a.onplay=()=>transport(true);a.onpause=()=>transport(false)
@@ -475,7 +526,7 @@ $('back').onclick=()=>{
 $('reset').onclick=()=>{clearSimilar();clearSentence();atlas.reset();setUcs('','');cat='전체';$('q').value='';for(let id of ['pack','duration','sort'])$(id).selectedIndex=0;$('group').checked=true;sidebar();filter()}
 document.onkeydown=e=>{
  if(e.isComposing)return
- if($('reviewBox').open||$('agentBox').open)return
+ if($('reviewBox').open||$('agentBox').open||collections.dialogOpen())return
  if($('editor').open){if(e.key==='Enter'&&e.target===$('labels'))$('save').click();return}
  if(cfg.ai&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();sentenceSearch();return}
  if(e.ctrlKey||e.metaKey||e.altKey)return
@@ -487,24 +538,24 @@ document.onkeydown=e=>{
  if(e.target.tagName==='SELECT'||(e.key==='Enter'&&e.target.tagName==='BUTTON'))return
  if(cfg.ai&&e.key.toLowerCase()==='m'){atlas.switchTo(!atlas.visible());return}
  flushFilter()
- let i=view.indexOf(cur)
- if(e.key==='ArrowDown'||e.key==='Enter'){document.activeElement.blur();listen(e.key==='Enter'?0:i+1)}
- else if(e.key==='ArrowUp')listen(Math.max(0,i-1))
+ if(e.key==='ArrowDown'||e.key==='Enter'){document.activeElement.blur();listen(e.key==='Enter'?0:step(1))}
+ else if(e.key==='ArrowUp')listen(step(-1))
  else if(e.key===' ')$('play').click()
  else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&e.target.type!=='range')wave.nudge(e.key==='ArrowLeft'?-1:1)
  else if(e.key.toLowerCase()==='l')wave.toggleLoop()
+ else if(e.key.toLowerCase()==='c'&&cur)collections.open()
  else if(e.key.toLowerCase()==='f'&&cur)toggle(cur)
  else if(e.key.toLowerCase()==='s')$('find').click()
  else if(e.key.toLowerCase()==='a'&&anchor)$('compare').click()
  else if(e.key==='/')$('q').focus()
  else return
  e.preventDefault()}
-Promise.all(['/index.json','/ai.json','/catalog.json','/ucs.json'].map(u=>indexFetch(u).then(r=>r.json()))).then(async ([rows,ai,map,ucs])=>{await preferences.load(ucs.categories);catalog=map;meta=ai;all=rows.map(make);enrich(all);setupUcs(ucs);review.init(ucs);agentBridge.init(ucs.agent);
+Promise.all(['/index.json','/ai.json','/catalog.json','/ucs.json'].map(u=>indexFetch(u).then(r=>r.json()))).then(async ([rows,ai,map,ucs])=>{await Promise.all([preferences.load(ucs.categories),collections.load()]);catalog=map;meta=ai;all=rows.map(make);enrich(all);setupUcs(ucs);review.init(ucs);agentBridge.init(ucs.agent);
 if(cfg.ai){atlas.init()}else{
  for(const id of ['meaning','queryMode','mapView','find'])$(id).hidden=true
  $('mode').options[3].disabled=true;$('uStats').textContent='기본 모드'
  $('q').placeholder='파일명 또는 태그 검색'
- $('hint').innerHTML='<span>↑ ↓ 이동하며 듣기</span><span>Space 재생·정지</span><span>F 즐겨찾기</span><span>L 반복</span><span>/ 검색</span>'
+ $('hint').innerHTML='<span>↑ ↓ 이동하며 듣기</span><span>Space 재생·정지</span><span>F 즐겨찾기</span><span>L 반복</span><span>C 컬렉션</span><span>/ 검색</span>'
 }
 $('coverage').textContent='AI 분석  '+all.filter(x=>x.ok).length.toLocaleString()+' / '+all.length.toLocaleString();for(let p of new Set(all.map(x=>x.pack)))$('pack').add(new Option(p,p));sidebar();filter()}).catch(e=>{$('count').textContent='목록이나 로컬 DB를 열지 못했습니다. 서버를 확인하고 새로고침하세요.';console.error(e)})
 </script></html>

@@ -33,6 +33,7 @@ def page(ai):
         ("PREFERENCES", "preferences.js"),
         ("ATLAS", "atlas.js"),
         ("WAVE", "wave.js"),
+        ("COLLECTIONS", "collections.js"),
         ("MAPCSS", "atlas.css"),
         ("STUDIO", "studio.css"),
     ]:
@@ -116,7 +117,11 @@ class Handler(BaseHTTPRequestHandler):
             or self.headers.get_content_type() != "application/json"
         ):
             return self.send_error(403)
-        if self.path not in ("/preferences/load", "/preferences/edit"):
+        if self.path not in (
+            "/preferences/load",
+            "/preferences/edit",
+            "/preferences/collections",
+        ):
             return self.send_error(404)
         try:
             size = int(self.headers.get("Content-Length", "0"))
@@ -128,6 +133,12 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/preferences/load":
                 preferences.migrate(data.get("entries", {}), complete=data.get("complete", []))
                 result = preferences.read()[0]
+            elif self.path == "/preferences/collections":
+                if data["action"] != "list":
+                    preferences.edit_collection(
+                        data["action"], data.get("id"), data.get("name"), data.get("path")
+                    )
+                result = preferences.collections()
             else:
                 preferences.write(data["path"], data["before"], data["changes"])
                 result = {"saved": True}

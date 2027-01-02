@@ -46,7 +46,7 @@ const preferences=(()=>{
    method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({library:cfg.library,...body})
   })
-  if(!response.ok)throw Error(response.status===409?'다른 창에서 기록이 바뀌었습니다. 새로고침 후 다시 시도하세요.':'로컬 DB를 확인하세요.')
+  if(!response.ok)throw Error(response.status===409?action==='collections'?'같은 이름이 있거나 다른 창에서 컬렉션이 바뀌었습니다.':'다른 창에서 기록이 바뀌었습니다. 새로고침 후 다시 시도하세요.':'로컬 DB를 확인하세요.')
   return response.json()
  }
  function apply(path,fields){
@@ -94,6 +94,6 @@ const preferences=(()=>{
    return false
   }finally{pending.delete(path)}
  }
- return {kept,savedTags,manualUcs,fav,load,save}
+ return {kept,savedTags,manualUcs,fav,load,save,request}
 })()
 const {savedTags,manualUcs,fav}=preferences

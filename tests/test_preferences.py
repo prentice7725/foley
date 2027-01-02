@@ -124,6 +124,48 @@ class PreferenceTests(unittest.TestCase):
         store.write("a.mp3", {"tags": ["\ud83d"]}, {"tags": None})
         self.assertEqual(store.read()[0], {})
 
+    def test_collections(self):
+        other = "UI\\other.wav"
+        store = Preferences(self.base, [self.path, other], self.codes)
+        store.edit_collection("create", name=" 보스전 ", path=self.path)
+        boss = store.collections()[0]
+        self.assertEqual((boss["name"], boss["paths"]), ("보스전", [self.path]))
+        for _ in range(2):
+            store.edit_collection("add", boss["id"], path=other)
+        self.assertEqual(store.collections()[0]["paths"], [self.path, other])
+        # 색인에서 잠시 사라진 파일의 기록은 남는다.
+        self.assertEqual(
+            Preferences(self.base, [other], self.codes).collections()[0]["paths"], [other]
+        )
+        self.assertEqual(store.collections()[0]["paths"], [self.path, other])
+        store.edit_collection("remove", boss["id"], path=self.path)
+        store.edit_collection("create", name="Forest")
+        with self.assertRaises(Conflict):
+            store.edit_collection("create", name="forest")
+        with self.assertRaises(Conflict):
+            store.edit_collection("rename", boss["id"], name="FOREST")
+        store.edit_collection("rename", boss["id"], name="최종 보스")
+        self.assertEqual([c["name"] for c in store.collections()], ["최종 보스", "Forest"])
+        last = store.collections()[1]["id"]
+        store.edit_collection("delete", last)
+        with self.assertRaises(Conflict):
+            store.edit_collection("add", last, path=other)
+        store.edit_collection("create", name="Forest")
+        self.assertNotEqual(store.collections()[1]["id"], last)
+        self.assertEqual(store.read(), ({}, None))
+        for args in (
+            ("create", None, ""),
+            ("create", None, "a\nb"),
+            ("create", None, "\ud83d"),
+            ("create", None, "x" * 61),
+            ("create", None, "ok", "../x"),
+            ("add", boss["id"], None, None),
+            ("add", True, None, other),
+            ("drop", boss["id"]),
+        ):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                store.edit_collection(*args)
+
     def test_damaged_snapshot_does_not_block_db(self):
         old = self.base / "agent-picks.json"
         old.write_bytes(b"{")

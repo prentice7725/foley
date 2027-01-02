@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import json
 import sqlite3
 import sys
+import unicodedata
 
 
 class Conflict(Exception):
@@ -29,6 +30,13 @@ class Preferences:
                     path TEXT NOT NULL, field TEXT NOT NULL, value TEXT NOT NULL,
                     source TEXT NOT NULL, updated TEXT NOT NULL,
                     PRIMARY KEY(path, field))""")
+                # 삭제한 번호를 다시 쓰면 다른 창의 오래된 요청이 새 컬렉션을 바꿀 수 있다.
+                db.execute("""CREATE TABLE IF NOT EXISTS collections (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL UNIQUE COLLATE NOCASE, created TEXT NOT NULL)""")
+                db.execute("""CREATE TABLE IF NOT EXISTS collection_items (
+                    collection INTEGER NOT NULL, path TEXT NOT NULL, added TEXT NOT NULL,
+                    PRIMARY KEY(collection, path))""")
                 status = db.execute("PRAGMA quick_check(1)").fetchone()[0]
             if status != "ok":
                 raise sqlite3.DatabaseError(status)
@@ -152,6 +160,66 @@ class Preferences:
                 if value is not None:
                     result.setdefault(path, {})[field] = value
         return result, latest
+
+    def collections(self):
+        """색인에 없는 파일은 숨기되 기록은 남겨, 파일이 돌아오면 다시 보이게 한다."""
+        with closing(self.connect()) as db:
+            found = {
+                ident: {"id": ident, "name": name, "paths": []}
+                for ident, name in db.execute("SELECT id,name FROM collections ORDER BY id")
+            }
+            for ident, path in db.execute(
+                "SELECT collection,path FROM collection_items ORDER BY rowid"
+            ):
+                if ident in found and path in self.paths:
+                    found[ident]["paths"].append(path)
+        return list(found.values())
+
+    def edit_collection(self, action, ident=None, name=None, path=None):
+        if action not in ("create", "rename", "delete", "add", "remove"):
+            raise ValueError("Unknown action")
+        if action != "create" and type(ident) is not int:
+            raise ValueError("Invalid collection")
+        if action in ("create", "rename"):
+            name = collection_name(name)
+        if (action in ("add", "remove") or path is not None) and (
+            not isinstance(path, str) or path not in self.paths
+        ):
+            raise ValueError("Invalid path")
+        now = datetime.now(timezone.utc).isoformat()
+        try:
+            with closing(self.connect()) as db, db:
+                db.execute("BEGIN IMMEDIATE")
+                if action == "create":
+                    ident = db.execute(
+                        "INSERT INTO collections(name,created) VALUES (?,?)", (name, now)
+                    ).lastrowid
+                elif not db.execute("SELECT 1 FROM collections WHERE id=?", (ident,)).fetchone():
+                    raise Conflict()
+                if action == "rename":
+                    db.execute("UPDATE collections SET name=? WHERE id=?", (name, ident))
+                elif action == "delete":
+                    db.execute("DELETE FROM collection_items WHERE collection=?", (ident,))
+                    db.execute("DELETE FROM collections WHERE id=?", (ident,))
+                elif action == "remove":
+                    db.execute(
+                        "DELETE FROM collection_items WHERE collection=? AND path=?", (ident, path)
+                    )
+                elif path is not None:
+                    db.execute(
+                        "INSERT OR IGNORE INTO collection_items VALUES (?,?,?)", (ident, path, now)
+                    )
+        except sqlite3.IntegrityError as exc:
+            raise Conflict() from exc  # 같은 이름이 이미 있다.
+
+
+def collection_name(value):
+    if not isinstance(value, str):
+        raise ValueError("Invalid name")
+    value = unicodedata.normalize("NFC", value).strip()
+    if not 0 < len(value) <= 60 or any(unicodedata.category(c) in ("Cc", "Cs") for c in value):
+        raise ValueError("Invalid name")
+    return value
 
 
 def legacy_mapping(path):

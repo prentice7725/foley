@@ -34,7 +34,34 @@ aside button.on em{color:#b4a2f5}
 .sidehead{padding:19px 20px 9px}
 h3{color:#9a9baa;font-size:12px;font-weight:650;margin:0 0 10px 4px}
 #mode{width:100%;font-size:13px;color:#dedeea}
-#cats{flex:1;overflow-y:auto;min-height:0;padding:0 12px 12px 14px}
+#browse{flex:1;overflow-y:auto;min-height:0}
+#cats{padding:0 12px 12px 14px}
+#colShelf{display:grid;grid-template-columns:1fr auto;align-items:center;padding:14px 14px 0}
+#colShelf h3{margin:0 0 0 10px}
+#colNew{width:30px;height:30px;padding:0;justify-content:center}
+#colNew .ico{width:16px}
+#cols{grid-column:1/-1;min-width:0}
+#cols .ico{width:16px}
+#cols p{color:var(--faint);font-size:12px;padding:5px 10px}
+#colEdit{width:30px;height:30px;padding:0;background:transparent;color:var(--dim);flex:none}
+#colEdit .ico{width:15px}
+.actions #collect.held{background:#342d4c;color:#cbbaff}
+#collectBox,#colBox{width:min(430px,94vw)}
+#collectClose{background:transparent;color:var(--dim)}
+#collectSound{color:#c6b6ff;font-weight:600;margin:10px 0 12px}
+#collectList{max-height:min(330px,42vh);overflow:auto}
+#collectList label{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:8px;cursor:pointer}
+#collectList label:hover,#collectList label:focus-within{background:#292933}
+#collectList em{margin-left:auto}
+.colForm{display:flex;gap:8px;margin-top:14px}
+.colForm input{flex:1;height:40px;background:#13141a;border:1px solid #424250;border-radius:9px;padding:0 12px}
+.colForm button{height:40px}
+#collectHelp{font-size:12.5px;margin:8px 0 0}
+#collectStatus,#colStatus{color:#ffb4a6;font-size:13px;line-height:1.5}
+#collectStatus:not(:empty),#colStatus:not(:empty){margin-top:10px}
+#colForm nav{margin-top:18px}
+#colSave{background:#b39bff;color:#1e143d;font-weight:700}
+#colDelete{background:transparent;color:#ff9c8b}
 #cats i{width:6px;height:6px;margin-left:2px;border-radius:50%;flex:none}
 .storage{border-top:1px solid var(--line);padding:17px 23px;display:flex;align-items:center;gap:12px}
 .storage .ico{color:#a29fba;width:20px;height:20px}
@@ -178,7 +205,7 @@ nav button{font-size:13px}
  h1{padding-left:14px;font-size:20px;letter-spacing:-.8px;gap:8px;white-space:nowrap}
  .sidehead,.storage{padding-inline:13px}
  aside button{padding:0 8px;gap:7px}
- .shelf,#cats{padding-inline:8px}
+ .shelf,#cats,#colShelf{padding-inline:8px}
  #primary button{font-size:14px}
  .topline{margin:14px 0}
  .topline h2{font-size:21px}
