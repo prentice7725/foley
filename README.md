@@ -10,9 +10,9 @@ Sori Depot(소리 디포)는 내 컴퓨터에 모아 둔 게임 효과음을 브
 
 ![소리 지도에서 발소리, 금속, 차량 등 비슷한 소리가 모인 위치와 포인터를 올린 효과음의 정보를 보여 주는 화면](docs/images/sound-map.png)
 
-두 화면은 실제 효과음 15,332개를 분석한 예시입니다. 파일명과 폴더명은 공개용으로 바꿨습니다. 저장소에는 음원이 포함되지 않으므로 직접 준비한 폴더를 선택하세요. 원본 파일은 그대로 유지됩니다.
+두 화면은 실제 효과음 15,332개를 분석한 예시입니다. 파일명과 폴더명은 공개용으로 바꿨습니다. 저장소에는 음원이 포함되지 않으므로 직접 준비한 폴더를 선택하세요. 기존 음원 파일은 고치거나 지우지 않습니다.
 
-**English** · Sori Depot is a local sound effects browser with a Korean interface. On Windows with Git and Python 3.10 x64, clone the repository with the commands below and choose your audio folder when prompted. For optional CPU-based audio search and the similarity map, run `Setup-AI.cmd`. No cloud API key is required.
+**English** · Sori Depot is a local sound effects browser with a Korean interface. On Windows with Git and Python 3.10 x64, clone the repository with the commands below and choose your audio folder when prompted. For optional CPU-based audio search and the similarity map, run `Setup-AI.cmd`. No cloud API key is required for browsing and search.
 
 > 이 프로젝트의 예전 이름은 Foley입니다. 기존 분석 결과와 기록을 그대로 쓸 수 있도록 데이터 폴더 `Foley`, `FOLEY_`로 시작하는 환경 변수, `foley.py`와 `$foley` 스킬의 이름은 바꾸지 않았습니다.
 
@@ -182,6 +182,24 @@ python install_skill.py
 
 코딩 AI가 오디오를 직접 들을 수 없는 환경에서는 비교용 WAV를 열어 확인하세요. 스킬은 Sori Depot와 같은 로컬 DB를 읽습니다. 저장한 분류, 태그와 즐겨찾기는 다음 검색에 바로 반영됩니다.
 
+### 라이브러리에 없는 소리 구하기
+
+스킬은 먼저 내 라이브러리를 찾아봅니다. 맞는 소리가 없으면 소리마다 어떻게 할지 물어보고, 고른 방법으로 후보를 준비합니다.
+
+> $foley 깊은 숲 호수에 쓸 소리를 찾아 줘. 없는 소리는 어떻게 할지 물어봐 줘.
+
+| 방법 | 가져오는 곳 | 비용 | 알아 둘 점 |
+| --- | --- | --- | --- |
+| 무료 | [Openverse](https://openverse.org/)에서 찾은 Freesound 녹음 | 없음 | 기본으로 CC0만 찾습니다. 128kbps MP3로 받으며, 원본은 Freesound에 로그인해 출처 페이지에서 받을 수 있습니다. |
+| 유료 | [ElevenLabs](https://elevenlabs.io/sound-effects)로 생성 | 1초에 약 40크레딧, API 요금으로 1분에 약 $0.12 | 예상 비용을 보여 주고 승인한 만큼만 만듭니다. 요금은 바뀔 수 있으니 [요금표](https://elevenlabs.io/pricing/api)를 확인하세요. |
+
+후보를 들어 보고 고른 것만 효과음 폴더의 `Openverse` 또는 `AI 생성` 폴더에 들어갑니다. 원하면 컬렉션에도 바로 담습니다. 출처, 만든 사람, 라이선스, 검색어는 같은 폴더의 `tracklist.csv`에 남습니다. 열려 있던 Sori Depot는 다시 실행해야 새 파일이 보이고, AI 모드에서는 그때 새 파일을 분석합니다.
+
+- **ElevenLabs**를 쓰려면 API 키를 `ELEVENLABS_API_KEY` 환경 변수로 등록하고 Codex를 다시 실행하세요. Windows에서는 **시스템 환경 변수 편집 → 환경 변수 → 사용자 변수 → 새로 만들기**에서 등록합니다. 키를 대화창에 붙여 넣지 마세요. Codex가 이름에 `KEY`가 든 환경 변수를 거르도록 설정돼 있으면 이 변수를 허용해야 합니다.
+- **Openverse**는 키 없이 쓸 수 있지만 2027년 1월 기준으로 하루 검색이 10회입니다. 더 쓰려면 [Openverse API 문서](https://api.openverse.org/v1/#tag/auth)를 보고 앱을 등록한 뒤 `OPENVERSE_CLIENT_ID`와 `OPENVERSE_CLIENT_SECRET`을 설정하세요.
+- Openverse는 라이선스가 정확한지 보증하지 않습니다. 작품을 공개하기 전에 `tracklist.csv`의 출처 페이지를 확인하세요. 출처 표시가 필요한 CC BY 소리는 허락할 때만 찾습니다.
+- ElevenLabs에서 만든 소리를 상업적으로 쓰려면 유료 요금제가 필요합니다. 게임이나 영상에 넣을 수는 있지만 [약관](https://elevenlabs.io/creative-terms)상 음원 파일만 따로 배포하거나 효과음 팩에 넣을 수 없습니다.
+
 <details>
 <summary>설치 위치와 업데이트 방법</summary>
 
@@ -210,7 +228,7 @@ Sori Depot는 WAV, MP3, M4A, OGG, FLAC, AIF, AIFF, Opus 파일을 찾습니다. 
 
 ## 데이터 저장 위치
 
-Sori Depot 서버는 `127.0.0.1`에서만 연결을 받습니다. Sori Depot는 음원과 검색어를 외부 서비스로 보내지 않습니다. 신뢰할 수 있는 로컬 폴더를 선택하세요.
+Sori Depot 서버는 `127.0.0.1`에서만 연결을 받습니다. 가지고 있는 음원과 앱에 입력한 검색어는 외부 서비스로 보내지 않습니다. 스킬이나 명령줄에서 [없는 소리를 구할 때](#라이브러리에-없는-소리-구하기)만 Openverse나 ElevenLabs에 영어 소리 설명과 생성할 길이, 반복 여부를 보냅니다. 신뢰할 수 있는 로컬 폴더를 선택하세요.
 
 | 데이터 | 저장 위치 |
 | --- | --- |

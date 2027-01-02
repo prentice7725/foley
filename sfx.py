@@ -316,6 +316,29 @@ def collect(args, ids, rows, store):
     }
 
 
+def keep(args):
+    """고른 후보를 라이브러리에 더하고 색인을 갱신한 뒤, 원하면 컬렉션에 담는다."""
+    from acquire import keep as add
+    from categories import CODES
+    from preferences import collection_name, open_library
+    from scan import scan
+
+    if len(args.files) > 50:
+        raise ValueError("Keep up to 50 files at a time.")
+    if args.collection is not None:
+        collection_name(args.collection)
+    paths = add(args.files, root)
+    scan()
+    rows = read("index.json")
+    ids = [asset_id(root, row) for row in rows]
+    found = {row[0]: ident for row, ident in zip(rows, ids)}
+    result = {"kept": [{"id": found[p], "path": p} for p in paths]}
+    if args.collection is not None:
+        picked = argparse.Namespace(name=args.collection, ids=[found[p] for p in paths])
+        result.update(collect(picked, ids, rows, open_library(base, rows, CODES, ids)))
+    return result
+
+
 def scene(args, rows, ids, cats, picks, ai):
     """장면을 소리 요소로 나누고 요소마다 후보를 돌려준다."""
     text = args.text.strip()
@@ -368,6 +391,12 @@ def scene(args, rows, ids, cats, picks, ai):
 def run(args):
     configure(args.folder)
     rows = read("index.json")
+    if args.action in ("web", "generate"):
+        import acquire
+
+        return getattr(acquire, args.action)(args, root)
+    if args.action == "keep":
+        return keep(args)
     ids = [asset_id(root, row) for row in rows]
     from categories import CODES
     from preferences import collection_name, open_library
@@ -384,12 +413,15 @@ def run(args):
             )
     ai = (base / "clap.sqlite").exists() and (base / "ai.ready").exists()
     if args.action == "status":
+        from acquire import keys
+
         return {
             "library": str(root),
             "files": len(rows),
             "ai_index": ai,
             "shared_at": updated,
             "shared_entries": len(picks),
+            "keys_ready": keys(),
         }
     if args.action == "collections":
         return {"collections": [{"name": g["name"], "files": len(g["paths"])} for g in groups]}
@@ -542,6 +574,29 @@ def main():
     collect_parser = actions.add_parser("collect")
     collect_parser.add_argument("name")
     collect_parser.add_argument("ids", nargs="+")
+    web_parser = actions.add_parser("web", help="Find free CC0 sounds through Openverse")
+    web_parser.add_argument("query")
+    web_parser.add_argument("--limit", type=int, default=3)
+    web_parser.add_argument("--min-seconds", type=float, default=0)
+    web_parser.add_argument("--max-seconds", type=float, default=60)
+    web_parser.add_argument(
+        "--allow-credit", action="store_true", help="Include CC BY sounds that require credit"
+    )
+    web_parser.add_argument("--out", required=True, help="Folder for candidates")
+    generate_parser = actions.add_parser(
+        "generate", help="Create sounds with ElevenLabs (paid). Prints a plan unless approved"
+    )
+    generate_parser.add_argument("prompt")
+    generate_parser.add_argument("--seconds", type=float, required=True)
+    generate_parser.add_argument("--takes", type=int, default=2)
+    generate_parser.add_argument("--loop", action="store_true")
+    generate_parser.add_argument(
+        "--approve-credits", type=int, help="Credits the user agreed to spend on this call"
+    )
+    generate_parser.add_argument("--out", required=True, help="Folder for candidates")
+    keep_parser = actions.add_parser("keep", help="Add chosen candidates to the library")
+    keep_parser.add_argument("files", nargs="+")
+    keep_parser.add_argument("--collection")
     compare_parser = actions.add_parser("compare")
     compare_parser.add_argument("ids", nargs="+")
     compare_parser.add_argument("--seconds", type=float, default=3)
