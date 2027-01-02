@@ -7,7 +7,7 @@ from home import data_home
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Foley local sound browser")
+    parser = argparse.ArgumentParser(description="Sori Depot local sound browser")
     parser.add_argument("folder", nargs="?", help="Root folder for your sound effects")
     parser.add_argument("--choose", action="store_true", help="Choose a different library")
     parser.add_argument(
@@ -45,7 +45,7 @@ def main():
 
             window = Tk()
             window.withdraw()
-            folder = filedialog.askdirectory(title="Foley · 효과음 폴더 선택", mustexist=True)
+            folder = filedialog.askdirectory(title="Sori Depot · 효과음 폴더 선택", mustexist=True)
             window.destroy()
         except Exception:
             folder = input("Audio folder: ").strip().strip('"')

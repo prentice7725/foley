@@ -48,7 +48,7 @@ def serve(port, ai, show_map, open_browser):
         server = Server(("127.0.0.1", port), Handler)
     except OSError as e:
         raise SystemExit(
-            f"Cannot bind port {port}. Close the existing Foley server or use --port. {e}"
+            f"Cannot bind port {port}. Close the existing Sori Depot server or use --port. {e}"
         )
     data = (base / "index.json").read_bytes()
     version = index_version(data)
@@ -104,7 +104,7 @@ def serve(port, ai, show_map, open_browser):
 
 
 class Server(ThreadingHTTPServer):
-    # Windows에서 이 옵션을 켜면 이미 실행 중인 Foley와 같은 포트를 함께 열 수 있다.
+    # Windows에서 이 옵션을 켜면 이미 실행 중인 Sori Depot와 같은 포트를 함께 열 수 있다.
     allow_reuse_address = os.name != "nt"
 
 
@@ -155,7 +155,7 @@ class Handler(BaseHTTPRequestHandler):
         params = parse_qs(req.query)
         indexed = p.startswith(("/play/", "/similar/")) or p == "/meaning" or p.endswith(".json")
         if indexed and params.get("v") != [version]:
-            return self.send_error(409, "Library index changed. Reload Foley.")
+            return self.send_error(409, "Library index changed. Reload Sori Depot.")
         if p.startswith("/play/"):
             if (
                 not p[6:].isascii()

@@ -2,7 +2,7 @@
 
 ## Included files
 
-- [Universal Category System](https://universalcategorysystem.com/) v8.2.1 by Tim Nielsen, Justin Drury, Kai Paquin and contributors. [CSV source](https://github.com/jmrsound/ucs-tools/blob/main/src/ucs_tools/data/ucs_v8.2.1.csv). Foley uses a local Korean label mapping alongside the taxonomy.
+- [Universal Category System](https://universalcategorysystem.com/) v8.2.1 by Tim Nielsen, Justin Drury, Kai Paquin and contributors. [CSV source](https://github.com/jmrsound/ucs-tools/blob/main/src/ucs_tools/data/ucs_v8.2.1.csv). Sori Depot uses a local Korean label mapping alongside the taxonomy.
 - [Pretendard](https://github.com/orioncactus/pretendard) font under the [SIL Open Font License](assets/Pretendard-LICENSE.txt).
 - [Lucide](https://lucide.dev/) SVG icons embedded in the player. See the [license notices](assets/Lucide-LICENSE.txt).
 
