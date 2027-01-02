@@ -78,6 +78,13 @@ const collections=(()=>{
   e.preventDefault()
   if(await set(c,!has(c,target)))picker.close()
  }
+ // 여러 소리를 한 번에 담는다. 같은 이름의 컬렉션이 있으면 거기에 더한다.
+ async function gather(name,list,status){
+  const same=()=>items.find(c=>c.name.toLowerCase()===name.normalize('NFC').toLowerCase())
+  const old=same(),paths=[...new Set(list.map(x=>x.p))]
+  if(!await change(old?{action:'add',id:old.id,paths}:{action:'create',name,paths},status))return null
+  return same()
+ }
  let editing=null
  function manage(c){
   editing=c
@@ -99,5 +106,5 @@ const collections=(()=>{
   if(!confirm('‘'+editing.name+'’ 컬렉션을 삭제할까요? 원본 파일과 즐겨찾기, 태그는 그대로 남습니다.'))return
   if(await change({action:'delete',id:editing.id},$('colStatus')))manager.close()
  }
- return {load,find,button,open,key,all:()=>items,dialogOpen:()=>picker.open||manager.open}
+ return {load,find,button,open,key,gather,all:()=>items,dialogOpen:()=>picker.open||manager.open}
 })()

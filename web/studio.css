@@ -330,8 +330,45 @@ nav button{font-size:13px}
 #agentCopy{background:var(--mint);color:#191326;font-weight:700}
 #agentStatus{font-size:13px;color:var(--mint);margin-left:8px}
 
+#sceneOpen{height:40px}
+#sceneBox{width:min(820px,96vw);height:min(760px,94vh);padding:22px 26px}
+#sceneBox[open]{display:flex;flex-direction:column}
+#sceneBox>*{flex:none}
+#sceneClose{background:transparent;color:var(--dim)}
+#sceneMoods,.sceneExamples{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#sceneMoods button,.sceneExamples button{height:30px;font-size:13px;padding:0 12px;border-radius:15px}
+#sceneMoods [aria-pressed=true]{background:#342d4c;color:#cbbaff}
+#sceneStatus{color:#cdbfff;font-size:13.5px;line-height:1.5;margin-top:12px}
+#sceneBox #sceneList{flex:1;min-height:0;overflow:auto;margin-top:6px;scrollbar-gutter:stable}
+#sceneList h3{font-size:14px;margin:14px 0 7px}
+#sceneList h3 small{font-weight:400;margin-left:9px}
+.sceneRow{display:flex;align-items:center;gap:11px;background:#17181e;border:1px solid transparent;border-radius:11px;padding:8px 12px;margin-bottom:6px}
+.sceneRow.sounding{border-color:#6d5ca8}
+.sceneRow.off .sceneText{opacity:.45}
+.sceneRow>button{width:32px;height:32px;padding:0;flex:none}
+.sceneRow input[type=range]{width:84px;flex:none}
+.sceneText{flex:1;min-width:0;font-size:13px;color:#c2c4d0}
+.sceneText>span,.sceneText>small{display:block}
+.sceneTop{display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px}
+.sceneTop em{font-size:11px;color:#d0c2ff;background:#39314f;border-radius:6px;padding:1px 7px}
+.scenePager{display:flex;align-items:center;flex:none}
+.scenePager span{min-width:47px;text-align:center;font-size:12px;color:var(--dim);white-space:nowrap}
+.scenePager button{width:28px;height:28px;padding:0;background:transparent}
+.sceneMissing{font-size:13px;line-height:1.6;user-select:text}
+#sceneFoot{display:flex;flex-wrap:wrap;gap:10px;border-top:1px solid #343540;padding-top:13px;margin-top:8px}
+#sceneFoot[hidden]{display:none}
+#sceneMix{display:flex;align-items:center;gap:7px}
+#sceneMix[aria-pressed=true]{background:#342d4c;color:#cbbaff}
+#sceneSave{display:flex;gap:8px;flex:1;min-width:280px}
+#sceneSave input{flex:1;min-width:0;background:#13141a;border:1px solid #424250;border-radius:9px;padding:0 12px}
+#sceneSave button{background:var(--mint);color:#191326;font-weight:700;white-space:nowrap}
+#sceneFoot button:disabled{opacity:.45}
+#sceneSaved{width:100%;font-size:13px;color:#cdbfff}
+#sceneSaved:empty{display:none}
+#sceneSaved button{height:28px;font-size:12.5px;margin-left:6px}
+
 @media(max-height:760px){
  #primary button{height:35px}
- #reviewOpen,#agentOpen,#dupOpen{height:34px}
+ #reviewOpen,#agentOpen,#dupOpen,#sceneOpen{height:34px}
  .shelf{padding-block:8px}
 }

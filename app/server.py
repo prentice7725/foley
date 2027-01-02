@@ -1,6 +1,7 @@
 from sfx import agent_config
 from preferences import Conflict, open_library
 from duplicates import Finder
+from scenes import Scenes
 import hashlib
 import sqlite3
 import json, os, re, webbrowser, struct, subprocess, shutil, mimetypes
@@ -36,6 +37,7 @@ def page(ai):
         ("WAVE", "wave.js"),
         ("COLLECTIONS", "collections.js"),
         ("DUPLICATES", "duplicates.js"),
+        ("SCENES", "scenes.js"),
         ("MAPCSS", "atlas.css"),
         ("STUDIO", "studio.css"),
     ]:
@@ -44,7 +46,7 @@ def page(ai):
 
 
 def serve(port, ai, show_map, open_browser):
-    global version, library, engine, rows, static, url, sf, np, preferences, finder
+    global version, library, engine, rows, static, url, sf, np, preferences, finder, scenes
     url = f"http://127.0.0.1:{port}/"
     # 색인을 모두 불러온 뒤에야 포트 오류를 알리지 않도록 먼저 연다.
     try:
@@ -81,6 +83,7 @@ def serve(port, ai, show_map, open_browser):
         hints = conflicts(engine.audio, np.load(vector_path()), [label(r) for r in ROWS], cats)
     agent = agent_config(root, rows, base)
     preferences = open_library(base, rows, [r["CatID"] for r in ROWS], agent["ids"])
+    scenes = Scenes(rows, [c[0] for c in cats], engine)
     finder = Finder(rows, source, base / "duplicates.json")
     static = {
         "/": page(ai),
@@ -140,7 +143,11 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path == "/preferences/collections":
                 if data["action"] != "list":
                     preferences.edit_collection(
-                        data["action"], data.get("id"), data.get("name"), data.get("path")
+                        data["action"],
+                        data.get("id"),
+                        data.get("name"),
+                        data.get("path"),
+                        data.get("paths"),
                     )
                 result = preferences.collections()
             elif self.path == "/duplicates":
@@ -173,7 +180,11 @@ class Handler(BaseHTTPRequestHandler):
         req = urlsplit(self.path)
         p = req.path
         params = parse_qs(req.query)
-        indexed = p.startswith(("/play/", "/similar/")) or p == "/meaning" or p.endswith(".json")
+        indexed = (
+            p.startswith(("/play/", "/similar/"))
+            or p in ("/meaning", "/scene")
+            or p.endswith(".json")
+        )
         if indexed and params.get("v") != [version]:
             return self.send_error(409, "Library index changed. Reload Sori Depot.")
         if p.startswith("/play/"):
@@ -202,6 +213,22 @@ class Handler(BaseHTTPRequestHandler):
                 body = json.dumps(engine.query(q)).encode()
             except ValueError as e:
                 body = json.dumps({"error": str(e)}).encode()
+        elif p == "/scene":
+            q = params.get("q", [""])[0].strip()
+            if not q or len(q) > 240:
+                return self.send_error(400)
+            try:
+                saved = preferences.read()[0]
+                manual = {
+                    path: x["review"]["ucs"]
+                    for path, x in saved.items()
+                    if x.get("review", {}).get("ucs")
+                }
+                body = json.dumps(scenes.suggest(q, manual)).encode()
+            except ValueError as e:
+                body = json.dumps({"error": str(e)}).encode()
+            except sqlite3.Error:
+                return self.send_error(503)
         elif (
             library
             and p.startswith("/similar/")

@@ -124,6 +124,23 @@ class PreferenceTests(unittest.TestCase):
         store.write("a.mp3", {"tags": ["\ud83d"]}, {"tags": None})
         self.assertEqual(store.read()[0], {})
 
+    def test_collect_many(self):
+        other = "UI\\other.wav"
+        store = Preferences(self.base, [self.path, other], self.codes)
+        store.edit_collection("create", name="숲", paths=[self.path, other])
+        group = store.collections()[0]
+        self.assertEqual(group["paths"], [self.path, other])
+        store.edit_collection("create", name="호수", paths=[other])
+        store.edit_collection("add", store.collections()[1]["id"], paths=[other, self.path])
+        self.assertEqual(store.collections()[1]["paths"], [other, self.path])
+        # 하나라도 잘못되면 컬렉션을 만들지 않는다.
+        for paths in ([], [self.path, "없는 파일"], "문자열", [1]):
+            with self.subTest(paths), self.assertRaises(ValueError):
+                store.edit_collection("create", name="실패", paths=paths)
+        with self.assertRaises(ValueError):
+            store.edit_collection("remove", group["id"], paths=[self.path])
+        self.assertEqual(len(store.collections()), 2)
+
     def test_collections(self):
         other = "UI\\other.wav"
         store = Preferences(self.base, [self.path, other], self.codes)

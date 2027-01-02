@@ -131,6 +131,13 @@ class Search:
         with self.lock:
             return self.run(q)
 
+    def embed(self, prompt):
+        """번역이나 보완 없이 영어 묘사를 바로 벡터로 바꾼다."""
+        with self.lock:
+            if self.text is None:
+                self.text = Text()
+            return self.text.embed(prompt)
+
     @lru_cache(maxsize=16)
     def run(self, q):
         if self.text is None:

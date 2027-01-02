@@ -148,7 +148,7 @@
 
 <aside>
 <h1><span class=brand><svg class="ico" aria-hidden="true"><use href="#i-audio-lines"/></svg></span>Sori Depot</h1>
-<section class=shelf><div id=primary></div><button id=reviewOpen disabled><svg class=ico aria-hidden=true><use href="#i-scan"/></svg>오분류 검토함<em id=reviewCount>…</em></button><button id=dupOpen disabled><svg class=ico aria-hidden=true><use href="#i-layers"/></svg>중복 찾기<em id=dupCount></em></button><button id=agentOpen disabled><svg class=ico aria-hidden=true><use href="#i-sparkles"/></svg>AI 작업 연결</button></section>
+<section class=shelf><div id=primary></div><button id=reviewOpen disabled><svg class=ico aria-hidden=true><use href="#i-scan"/></svg>오분류 검토함<em id=reviewCount>…</em></button><button id=dupOpen disabled><svg class=ico aria-hidden=true><use href="#i-layers"/></svg>중복 찾기<em id=dupCount></em></button><button id=sceneOpen disabled><svg class=ico aria-hidden=true><use href="#i-headphones"/></svg>장면 제안</button><button id=agentOpen disabled><svg class=ico aria-hidden=true><use href="#i-sparkles"/></svg>AI 작업 연결</button></section>
 <div id=browse><section id=colShelf><h3>컬렉션</h3><button id=colNew title="새 컬렉션" aria-label="새 컬렉션"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button><div id=cols></div></section>
 <section class=sidehead><h3>카테고리</h3><select id=mode aria-label="분류 기준"><option>통합 분류</option><option>파일명 분류</option><option>내 태그</option><option>AI 음향만</option></select></section>
 <div id=cats></div></div>
@@ -213,6 +213,19 @@
  <progress id=dupProgress hidden></progress>
  <input id=dupQuery placeholder="파일명 또는 폴더로 좁히기" aria-label="중복 결과 검색" hidden>
  <div id=dupList></div>
+</dialog>
+
+<dialog id=sceneBox aria-labelledby=sceneTitle>
+ <div class=revHead><h2 id=sceneTitle>장면 제안</h2><button id=sceneClose aria-label="닫기">✕</button></div>
+ <form id=sceneForm class=colForm><input id=sceneQuery maxlength=240 autocomplete=off placeholder="예) 깊은 숲 호수, 비 오는 밤 골목" aria-label="장면 설명"><button>소리 찾기</button></form>
+ <div id=sceneMoods></div>
+ <div id=sceneStatus role=status></div>
+ <div id=sceneList></div>
+ <div id=sceneFoot hidden>
+  <button id=sceneMix aria-pressed=false></button>
+  <form id=sceneSave><input id=sceneName maxlength=60 autocomplete=off aria-label="저장할 컬렉션 이름"><button></button></form>
+  <div id=sceneSaved role=status></div>
+ </div>
 </dialog>
 
 <dialog id=reviewBox aria-labelledby=reviewTitle>
@@ -311,6 +324,7 @@ function bars(x){
  }).join('')+'</svg>'
 }
 /*DUPLICATES*/
+/*SCENES*/
 /*ATLAS*/
 /*WAVE*/
 function make([p,s,d,c,h],id){
@@ -536,7 +550,7 @@ $('back').onclick=()=>{
 $('reset').onclick=()=>{clearSimilar();clearSentence();atlas.reset();setUcs('','');cat='전체';$('q').value='';for(let id of ['pack','duration','sort'])$(id).selectedIndex=0;$('group').checked=true;sidebar();filter()}
 document.onkeydown=e=>{
  if(e.isComposing)return
- if($('reviewBox').open||$('agentBox').open||$('dupBox').open||collections.dialogOpen())return
+ if($('reviewBox').open||$('agentBox').open||$('dupBox').open||$('sceneBox').open||collections.dialogOpen())return
  if($('editor').open){if(e.key==='Enter'&&e.target===$('labels'))$('save').click();return}
  if(cfg.ai&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();sentenceSearch();return}
  if(e.ctrlKey||e.metaKey||e.altKey)return
@@ -560,7 +574,7 @@ document.onkeydown=e=>{
  else if(e.key==='/')$('q').focus()
  else return
  e.preventDefault()}
-Promise.all(['/index.json','/ai.json','/catalog.json','/ucs.json'].map(u=>indexFetch(u).then(r=>r.json()))).then(async ([rows,ai,map,ucs])=>{await Promise.all([preferences.load(ucs.categories),collections.load()]);catalog=map;meta=ai;all=rows.map(make);enrich(all);setupUcs(ucs);review.init(ucs);agentBridge.init(ucs.agent);duplicates.init();
+Promise.all(['/index.json','/ai.json','/catalog.json','/ucs.json'].map(u=>indexFetch(u).then(r=>r.json()))).then(async ([rows,ai,map,ucs])=>{await Promise.all([preferences.load(ucs.categories),collections.load()]);catalog=map;meta=ai;all=rows.map(make);enrich(all);setupUcs(ucs);review.init(ucs);agentBridge.init(ucs.agent);duplicates.init();scenes.init();
 if(cfg.ai){atlas.init()}else{
  for(const id of ['meaning','queryMode','mapView','find'])$(id).hidden=true
  $('mode').options[3].disabled=true;$('uStats').textContent='기본 모드'
