@@ -23,8 +23,8 @@ Git과 Python을 설치하세요. Windows에서 Python 3.10 64비트와 Chrome�
 PowerShell에서 `git --version`과 `python --version`으로 설치를 확인한 뒤, Sori Depot를 둘 폴더에서 다음 명령을 실행하세요.
 
 ```powershell
-git clone https://github.com/prentice7725/foley.git
-cd foley
+git clone https://github.com/prentice7725/sori-depot.git
+cd sori-depot
 .\Start.cmd
 ```
 
