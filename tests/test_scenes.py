@@ -100,6 +100,16 @@ class SceneTests(unittest.TestCase):
         found = self.layers(files, "알 수 없는 말", engine)
         self.assertEqual(found, {"바탕음 1": ["a\\Long.wav"], "어울리는 소리 1": ["a\\Short.wav"]})
 
+    def test_extra_sounds(self):
+        rows, codes = library(
+            ("a\\Whale_Song_Deep.wav", 5), ("a\\Whale Splash.wav", 1), ("a\\Song.wav", 3)
+        )
+        data = Scenes(rows, codes).suggest("몰라요", extra=[("spot", "the song of a whale")])
+        self.assertEqual(data["layers"][0]["picks"], [[0, True]])
+        data = Scenes(rows, codes).suggest("바다", extra=[("spot", "whale song")])
+        self.assertEqual(data["layers"][-1]["en"], "whale song")
+        self.assertGreater(len(data["layers"]), 1)
+
     def test_audio_guess(self):
         try:
             import numpy as np

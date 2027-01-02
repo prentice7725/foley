@@ -14,6 +14,7 @@ CATEGORY = {r["CatID"]: r["Category"] for r in ROWS}
 # 역할별 최대 개수. 요소가 너무 많으면 고르기도, 겹쳐 듣기도 어렵다.
 LIMITS = {"bed": 4, "spot": 8, "action": 4}
 PICKS = 12
+FILLER = set("a an the of in on at to and with from by for into sound sounds".split())
 # 분류가 달라도 이름이 맞으면 바탕음으로 쓸 수 있는 분류.
 NATURAL = {"AMBIENCE", "WATER", "WIND", "VEGETATION", "BIRDS"}
 
@@ -277,7 +278,8 @@ class Scenes:
             plain = re.sub(r"[\W\d_]+", "", file.rsplit(".", 1)[0].lower())
             self.family.append((parents[0] if parents else "", plain or "/".join(parents)))
 
-    def suggest(self, text, manual=None):
+    def suggest(self, text, manual=None, extra=()):
+        """extra는 사전에 없는 소리를 직접 더하는 (역할, 영어 묘사) 목록이다."""
         with self.lock:
             if self.post is None:
                 self.index()
@@ -286,7 +288,7 @@ class Scenes:
                 codes = [manual.get(r[0], c) for r, c in zip(self.rows, codes)]
             names = read_scene(text)
             keys = compose(names)
-            if not keys:
+            if not keys and not extra:
                 return {"scene": names, "layers": self.by_sentence(text)}
             members = {}
             for i, code in enumerate(codes):
@@ -302,6 +304,12 @@ class Scenes:
                 picks = self.find(e, codes, members)
                 left[e["role"]] -= bool(picks)
                 layers.append(dict(role=e["role"], ko=e["ko"], en=e["en"], picks=picks))
+            for role, prompt in extra:
+                e = dict(role=role, ko=prompt, en=prompt, codes=[], need=[])
+                e["names"] = e["every"] = [w for w in words(prompt) if w not in FILLER]
+                layers.append(
+                    dict(role=role, ko=prompt, en=prompt, picks=self.find(e, codes, members))
+                )
             return {"scene": names, "layers": layers}
 
     def find(self, element, codes, members):
@@ -319,6 +327,10 @@ class Scenes:
                     if other and wanted and (not in_name or bed and category not in NATURAL):
                         continue
                 score[i] = score.get(i, 0) + (1 if in_name else 0.45)
+        if element.get("every"):
+            # 직접 쓴 묘사는 단어 하나만 겹치는 파일까지 이름이 맞는다고 보지 않는다.
+            posts = [self.post.get(stem(w), {}) for w in element["every"]]
+            score = {i: v for i, v in score.items() if all(i in p for p in posts)}
         score = {i: min(v, 1.6) for i, v in score.items()}
         for code in wanted:
             for i in members.get(code, ()):
