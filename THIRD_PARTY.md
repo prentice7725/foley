@@ -16,4 +16,11 @@ Model weights are downloaded separately. See [the manifest](assets/models.json) 
 | Audio and text embeddings | [LAION CLAP](https://huggingface.co/laion/clap-htsat-unfused) | [Xenova ONNX](https://huggingface.co/Xenova/clap-htsat-unfused) |
 | Korean to English | [Helsinki-NLP OPUS-MT](https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-ko-en) | [CTranslate2 conversion](https://huggingface.co/eskara1398/opus-mt-tc-big-ko-en-ct2) |
 
+## Optional online services
+
+Used only through the `web` and `generate` commands. No audio from these services is included in this repository. Each downloaded or generated file is listed with its source in the library's `tracklist.csv`.
+
+- [Openverse API](https://docs.openverse.org/terms_of_service.html) for finding [Freesound](https://freesound.org/) recordings under CC0, or CC BY when requested.
+- [ElevenLabs](https://elevenlabs.io/creative-terms) for sound generation with the user's own key.
+
 [Python packages](requirements.txt) and optional [FFmpeg](https://ffmpeg.org/) are installed separately and retain their own licenses.
