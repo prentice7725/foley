@@ -68,7 +68,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.reply(b"", 302, Location="/previews/1.mp3")
             return self.reply(b"ID3" + self.path.encode())
         if self.server.limited:
-            return self.reply(b"{}", 429)
+            return self.reply(b"{}", 429, **{"Retry-After": "624"})
         body = json.dumps({"results": self.server.items}).encode()
         self.reply(body, **{"X-RateLimit-Available-anon_search": "7"})
 
@@ -175,7 +175,9 @@ class Acquire(unittest.TestCase):
         self.call("keep", file, success=False)
         self.assertFalse((self.root / "Openverse").exists())
         self.server.limited = True
-        self.assertIn("429", self.call("web", "owl", "--out", out, success=False)["error"])
+        error = self.call("web", "owl", "--out", out, success=False)["error"]
+        self.assertIn("429", error)
+        self.assertIn("11 minutes", error)
 
     def test_openverse_key(self):
         self.env.update(OPENVERSE_CLIENT_ID="me", OPENVERSE_CLIENT_SECRET="hidden")

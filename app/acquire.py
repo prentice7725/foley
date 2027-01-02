@@ -56,7 +56,13 @@ def failure(service, exc):
             422: "The description or length was not accepted.",
             429: "The usage limit is reached. Try again later.",
         }
-        return f"{service} answered {exc.code}. {hints.get(exc.code, 'Try again later.')}"
+        text = f"{service} answered {exc.code}. {hints.get(exc.code, 'Try again later.')}"
+        wait = exc.headers.get("Retry-After", "")
+        if exc.code == 429 and wait.isdigit():
+            text += f" Available in about {math.ceil(int(wait) / 60)} minutes."
+        if exc.code == 429 and service == "Openverse" and not keys()["openverse"]:
+            text += " A registered Openverse app allows more searches."
+        return text
     return f"Cannot reach {service}. Check the network or sandbox permission."
 
 
