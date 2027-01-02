@@ -1,4 +1,4 @@
-"""Forward arguments to the installed Foley CLI, keeping the caller's working directory."""
+"""Forward arguments to the installed Sori Depot CLI, keeping the caller's working directory."""
 
 import json
 import os
@@ -15,7 +15,7 @@ def main():
     cli = repo / "sfx.py"
     if not cli.is_file():
         raise SystemExit(
-            "Foley checkout missing. Run python install_skill.py from the clone "
+            "Sori Depot checkout missing. Run python install_skill.py from the clone "
             "(use --update if already installed)."
         )
     venv = repo / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")

@@ -36,13 +36,13 @@ class Preferences:
             # Locked or inaccessible, not necessarily damaged.
             raise Unavailable(
                 f"Cannot open your saved edits: {self.file} ({exc}). "
-                "Close other Foley windows, check folder permissions and try again."
+                "Close other Sori Depot windows, check folder permissions and try again."
             ) from exc
         except sqlite3.DatabaseError as exc:
             raise Unavailable(
                 f"Your saved edits are damaged: {self.file} ({exc}). No files were changed. "
-                "Close Foley and move this file to a backup folder. Then restore an earlier "
-                "copy, or start Foley again to create a new file."
+                "Close Sori Depot and move this file to a backup folder. Then restore an earlier "
+                "copy, or start Sori Depot again to create a new file."
             ) from exc
 
     def connect(self):

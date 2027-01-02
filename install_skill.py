@@ -1,4 +1,4 @@
-"""Install only the Foley skill and a local pointer to this checkout."""
+"""Install only the Sori Depot skill and a local pointer to this checkout."""
 
 import argparse
 import json
@@ -20,7 +20,7 @@ def main():
     dest = home.resolve() / "skills" / "foley"
     marker = dest / MARKER
     if not (ROOT / "sfx.py").is_file():
-        parser.error("Run this installer from a complete Foley checkout.")
+        parser.error("Run this installer from a complete Sori Depot checkout.")
     if dest.resolve() == SOURCE or dest.is_symlink():
         parser.error("The target must be separate from the source and not a symlink.")
     if dest.exists():

@@ -175,7 +175,7 @@ nav button{font-size:13px}
 }
 @media(max-width:960px){
  :root{--rail:173px;--pad:13px;--head:66px;--bar:128px}
- h1{padding-left:16px}
+ h1{padding-left:14px;font-size:20px;letter-spacing:-.8px;gap:8px;white-space:nowrap}
  .sidehead,.storage{padding-inline:13px}
  aside button{padding:0 8px;gap:7px}
  .shelf,#cats{padding-inline:8px}

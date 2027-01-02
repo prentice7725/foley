@@ -1,6 +1,6 @@
-# Foley local audio tools
+# Sori Depot local audio tools
 
-Use these tools when selecting sound effects for a project on this computer. Use the Python interpreter and script path in the Foley handoff, or run sfx.py next to this guide. Prefer the Foley virtual environment if installed. No server is required after indexing.
+Use these tools when selecting sound effects for a project on this computer. Use the Python interpreter and script path in the Sori Depot handoff, or run sfx.py next to this guide. Prefer the Sori Depot virtual environment if installed. No server is required after indexing.
 
 ## Calling the CLI
 
