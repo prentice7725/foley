@@ -175,17 +175,25 @@ class Preferences:
                     found[ident]["paths"].append(path)
         return list(found.values())
 
-    def edit_collection(self, action, ident=None, name=None, path=None):
+    def edit_collection(self, action, ident=None, name=None, path=None, paths=None):
         if action not in ("create", "rename", "delete", "add", "remove"):
             raise ValueError("Unknown action")
         if action != "create" and type(ident) is not int:
             raise ValueError("Invalid collection")
         if action in ("create", "rename"):
             name = collection_name(name)
-        if (action in ("add", "remove") or path is not None) and (
+        if (action in ("add", "remove") and paths is None or path is not None) and (
             not isinstance(path, str) or path not in self.paths
         ):
             raise ValueError("Invalid path")
+        if paths is not None and (
+            action not in ("create", "add")
+            or path is not None
+            or not isinstance(paths, list)
+            or not 0 < len(paths) <= 200
+            or any(not isinstance(p, str) or p not in self.paths for p in paths)
+        ):
+            raise ValueError("Invalid paths")
         now = datetime.now(timezone.utc).isoformat()
         try:
             with closing(self.connect()) as db, db:
@@ -205,9 +213,11 @@ class Preferences:
                     db.execute(
                         "DELETE FROM collection_items WHERE collection=? AND path=?", (ident, path)
                     )
-                elif path is not None:
-                    db.execute(
-                        "INSERT OR IGNORE INTO collection_items VALUES (?,?,?)", (ident, path, now)
+                else:
+                    # 여러 소리를 담을 때는 모두 담기거나 하나도 담기지 않는다.
+                    db.executemany(
+                        "INSERT OR IGNORE INTO collection_items VALUES (?,?,?)",
+                        [(ident, p, now) for p in paths or ([path] if path else [])],
                     )
         except sqlite3.IntegrityError as exc:
             raise Conflict() from exc  # 같은 이름이 이미 있다.

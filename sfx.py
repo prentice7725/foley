@@ -213,6 +213,158 @@ def compare(args, ids, rows):
     return {"file": str(dst), "tracks": tracks}
 
 
+def mix(args, ids, rows):
+    """바탕음은 이어 붙이고 가끔 들리는 소리는 흩뿌려 장면을 미리 들어 볼 WAV를 만든다."""
+    if not 1 <= len(args.bed) + len(args.spot) <= 12 or len(args.bed) > 4:
+        raise ValueError("Mix 1–12 sounds with up to 4 beds.")
+    if not 5 <= args.seconds <= 60:
+        raise ValueError("Use 5–60 seconds.")
+    unknown = [x for x in args.bed + args.spot if x not in ids]
+    if unknown:
+        raise ValueError("Unknown ID: " + ", ".join(unknown))
+    import random
+    import numpy as np, soxr
+
+    target = 44100
+    dst = output_path(args.out, ".wav")
+    total = int(args.seconds * target)
+    out = np.zeros((total, 2), "f")
+    rng = random.Random(args.seed)
+    tracks = []
+    for role, ident in [("bed", x) for x in args.bed] + [("spot", x) for x in args.spot]:
+        row = rows[ids.index(ident)]
+        length = min(30, args.seconds) if role == "bed" else 8
+        rate, channels, width, raw = clip(row, argparse.Namespace(start=0, seconds=length))
+        if width != 2:
+            raise ValueError("Install the AI audio dependencies for mix.")
+        data = np.frombuffer(raw, "<i2").astype("f").reshape(-1, channels) / 32768
+        data = data[:, :2] if channels > 1 else np.repeat(data, 2, axis=1)
+        data = soxr.resample(data, rate, target)
+        # 파일마다 다른 녹음 크기를 맞춰야 서로 묻히지 않는다.
+        loud = np.sqrt(np.mean(data**2)) if role == "bed" else np.abs(data).max()
+        goal = 0.045 / max(1, len(args.bed)) ** 0.5 if role == "bed" else 0.22
+        data = data * (goal / loud if loud > 1e-5 else 0)
+        starts = []
+        if role == "bed":
+            fade = min(target // 2, len(data) // 4)
+            if fade:
+                ramp = np.sin(np.linspace(0, np.pi / 2, fade, dtype="f"))[:, None]
+                data[:fade] *= ramp
+                data[-fade:] *= ramp[::-1]
+            at = 0
+            while at < total:
+                starts.append(at)
+                part = data[: total - at]
+                out[at : at + len(part)] += part
+                at += max(1, len(data) - fade)
+        else:
+            fade = min(target // 20, len(data))
+            data[len(data) - fade :] *= np.linspace(1, 0, fade, dtype="f")[:, None]
+            at = int(rng.uniform(0.5, max(1, min(6, args.seconds - 3))) * target)
+            while at < total:
+                starts.append(at)
+                pan = rng.uniform(-0.6, 0.6)
+                part = data[: total - at] * rng.uniform(0.55, 1)
+                out[at : at + len(part)] += part * np.array([min(1, 1 - pan), min(1, 1 + pan)], "f")
+                at += len(data) + int(rng.uniform(4, 10) * target)
+        tracks.append(
+            dict(
+                id=ident,
+                path=row[0],
+                role=role,
+                silent=bool(loud <= 1e-5),
+                starts=[round(x / target, 2) for x in starts],
+            )
+        )
+    peak = float(np.abs(out).max())
+    if peak > 0.89:
+        out *= 0.89 / peak
+    with dst.open("xb") as file, wave.open(file, "wb") as w:
+        w.setparams((2, 2, target, 0, "NONE", "NONE"))
+        w.writeframes((out * 32767).astype("<i2").tobytes())
+    return {"file": str(dst), "seconds": args.seconds, "tracks": tracks}
+
+
+def collect(args, ids, rows, store):
+    """고른 소리를 컬렉션에 더한다. 기존 항목을 빼거나 컬렉션을 지우지는 않는다."""
+    from preferences import collection_name
+
+    unknown = [x for x in args.ids if x not in ids]
+    if unknown:
+        raise ValueError("Unknown ID: " + ", ".join(unknown))
+    if len(args.ids) > 200:
+        raise ValueError("Collect up to 200 IDs at a time.")
+    name = collection_name(args.name)
+
+    def find():
+        return next(
+            (g for g in store.collections() if g["name"].casefold() == name.casefold()), None
+        )
+
+    old = find()
+    paths = [rows[ids.index(x)][0] for x in dict.fromkeys(args.ids)]
+    if old:
+        store.edit_collection("add", old["id"], paths=paths)
+    else:
+        store.edit_collection("create", name=name, paths=paths)
+    group = find()
+    return {
+        "collection": group["name"],
+        "created": old is None,
+        "added": len(set(paths) - set(old["paths"] if old else ())),
+        "files": len(group["paths"]),
+    }
+
+
+def scene(args, rows, ids, cats, picks, ai):
+    """장면을 소리 요소로 나누고 요소마다 후보를 돌려준다."""
+    text = args.text.strip()
+    if not 0 < len(text) <= 240:
+        raise ValueError("Describe the scene in 1–240 characters.")
+    extra = []
+    for value in args.sound:
+        role, _, prompt = value.partition(":")
+        if role not in ("bed", "spot", "action") or not any(
+            "a" <= c <= "z" for c in prompt.lower()
+        ):
+            raise ValueError('Write --sound as role:English description, like "spot:wolf howling".')
+        extra.append((role, prompt.strip()))
+    if len(extra) > 12:
+        raise ValueError("Add up to 12 sounds.")
+    if not 1 <= args.limit <= 12:
+        raise ValueError("Limit must be 1–12 per sound.")
+    if args.semantic and not ai:
+        raise ValueError("AI index required. Run AI setup for this folder.")
+    from scenes import Scenes
+
+    codes = [picks.get(p, {}).get("ucs") or cats.get(p, [""])[0] for p, *_ in rows]
+    engine = None
+    if args.semantic:
+        from retrieval import Search
+
+        engine = Search(rows, {row[0]: [code] for row, code in zip(rows, codes)})
+    data = Scenes(rows, codes, engine).suggest(text, extra=extra)
+    layers, missing = [], []
+    for x in data["layers"]:
+        item = {"role": x["role"], "sound": x["ko"], "prompt": x["en"]}
+        if not x["picks"]:
+            missing.append(item)
+            continue
+        item["candidates"] = [
+            dict(
+                id=ids[i],
+                path=rows[i][0],
+                seconds=rows[i][2] or None,
+                ucs=codes[i],
+                favorite=picks.get(rows[i][0], {}).get("favorite", False),
+                matched_by="metadata" if named else "audio",
+            )
+            for i, named in x["picks"][: args.limit]
+        ]
+        layers.append(item)
+    return {"recognized": data["scene"], "layers": layers, "missing": missing}
+
+
 def run(args):
     configure(args.folder)
     rows = read("index.json")
@@ -243,6 +395,10 @@ def run(args):
         return {"collections": [{"name": g["name"], "files": len(g["paths"])} for g in groups]}
     if args.action == "compare":
         return compare(args, ids, rows)
+    if args.action == "mix":
+        return mix(args, ids, rows)
+    if args.action == "collect":
+        return collect(args, ids, rows, store)
     if hasattr(args, "id"):
         if args.id not in ids:
             raise ValueError("Unknown ID for this library. Search again.")
@@ -298,6 +454,8 @@ def run(args):
             analysis_error=error,
         )
 
+    if args.action == "scene":
+        return scene(args, rows, ids, cats, picks, ai)
     if args.action == "inspect":
         item = metadata(index)
         item["source"] = str(source(rows[index]))
@@ -370,6 +528,20 @@ def main():
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("status")
     actions.add_parser("collections")
+    scene_parser = actions.add_parser("scene")
+    scene_parser.add_argument("text")
+    scene_parser.add_argument("--semantic", action="store_true")
+    scene_parser.add_argument("--limit", type=int, default=3)
+    scene_parser.add_argument("--sound", action="append", default=[])
+    mix_parser = actions.add_parser("mix")
+    mix_parser.add_argument("--bed", nargs="+", default=[])
+    mix_parser.add_argument("--spot", nargs="+", default=[])
+    mix_parser.add_argument("--seconds", type=float, default=20)
+    mix_parser.add_argument("--seed", type=int, default=1)
+    mix_parser.add_argument("--out", required=True)
+    collect_parser = actions.add_parser("collect")
+    collect_parser.add_argument("name")
+    collect_parser.add_argument("ids", nargs="+")
     compare_parser = actions.add_parser("compare")
     compare_parser.add_argument("ids", nargs="+")
     compare_parser.add_argument("--seconds", type=float, default=3)
