@@ -43,6 +43,18 @@ class Agent(unittest.TestCase):
             self.assertEqual(call("status")["files"], 6)
             cat = call("search", "고양이", "--ucs", "ANMLCat", "--max-seconds", 1)["results"][0]
             ident = cat["id"]
+            sys.path.insert(0, str(REPO / "app"))
+            from preferences import Preferences
+
+            database = next((Path(temp) / "cache").glob("libraries/*/preferences.sqlite"))
+            Preferences(database.parent, [cat["path"]], []).edit_collection(
+                "create", name="보스전", path=cat["path"]
+            )
+            self.assertEqual(call("collections")["collections"], [{"name": "보스전", "files": 1}])
+            found = call("search", "--collection", "보스전")["results"]
+            self.assertEqual([x["id"] for x in found], [ident])
+            self.assertEqual(found[0]["collections"], ["보스전"])
+            call("search", "--collection", "없음", success=False)
             src = Path(call("inspect", ident)["source"])
             clip = Path(temp) / "미리 듣기.wav"
             call("preview", ident, "--start", 0.1, "--seconds", 0.2, "--out", clip)

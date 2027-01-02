@@ -218,9 +218,11 @@ def run(args):
     rows = read("index.json")
     ids = [asset_id(root, row) for row in rows]
     from categories import CODES
-    from preferences import open_library
+    from preferences import collection_name, open_library
 
-    records, updated = open_library(base, rows, CODES, ids).read()
+    store = open_library(base, rows, CODES, ids)
+    records, updated = store.read()
+    groups = store.collections()
     picks = {}
     for path, record in records.items():
         code = record.get("review", {}).get("ucs")
@@ -237,6 +239,8 @@ def run(args):
             "shared_at": updated,
             "shared_entries": len(picks),
         }
+    if args.action == "collections":
+        return {"collections": [{"name": g["name"], "files": len(g["paths"])} for g in groups]}
     if args.action == "compare":
         return compare(args, ids, rows)
     if hasattr(args, "id"):
@@ -289,6 +293,7 @@ def run(args):
             description=catalog.get(p),
             tags=pick.get("tags", []),
             favorite=pick.get("favorite", False),
+            collections=[g["name"] for g in groups if p in g["paths"]],
             audio_events=[names[j] for j, v in json.loads(labels or "[]")[:4] if v >= 0.14],
             analysis_error=error,
         )
@@ -300,6 +305,12 @@ def run(args):
         return item
     if not 1 <= args.limit <= 100:
         raise ValueError("Limit must be 1–100.")
+    chosen = None
+    if args.collection is not None:
+        name = collection_name(args.collection).casefold()
+        chosen = next((set(g["paths"]) for g in groups if g["name"].casefold() == name), None)
+        if chosen is None:
+            raise ValueError("Unknown collection. Run collections to list the names.")
     scores = {}
     if args.action == "similar" or args.semantic:
         if not ai:
@@ -323,6 +334,8 @@ def run(args):
         order = range(len(rows))
     result = []
     for i in order:
+        if chosen is not None and rows[i][0] not in chosen:
+            continue
         x = metadata(i)
         if args.favorite and not x["favorite"]:
             continue
@@ -356,6 +369,7 @@ def main():
     parser.add_argument("--folder")
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("status")
+    actions.add_parser("collections")
     compare_parser = actions.add_parser("compare")
     compare_parser.add_argument("ids", nargs="+")
     compare_parser.add_argument("--seconds", type=float, default=3)
@@ -372,6 +386,7 @@ def main():
             sub.add_argument("--limit", type=int, default=5)
             sub.add_argument("--favorite", action="store_true")
             sub.add_argument("--ucs")
+            sub.add_argument("--collection")
             sub.add_argument("--max-seconds", type=float)
         if name == "similar":
             sub.add_argument(
